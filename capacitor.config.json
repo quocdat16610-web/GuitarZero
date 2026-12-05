@@ -1,0 +1,6 @@
+{
+  "appId": "vn.guitarzero.app",
+  "appName": "Guitar Zero",
+  "webDir": "docs",
+  "android": { "allowMixedContent": false }
+}
