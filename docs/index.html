@@ -177,6 +177,18 @@ pre.txt{white-space:pre;overflow-x:auto;font-size:13px;background:var(--bg);padd
 .lib{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line2)}
 .lib button.o{flex:1;text-align:left}.lib small{display:block;color:var(--soft);font-weight:400}
 
+.cc.unsure{border-style:dashed;border-color:var(--brass)}
+#trSheet.editing .cc,#trSheet.editing .tcol{outline:2px dashed var(--brass);outline-offset:-2px}
+#trSheet.editing .tabblk>small::after{content:" · chạm nốt để xoá"}
+.cc select{font-size:16px;max-width:110px}
+#trLyr{margin-top:8px}
+.lyl{font-size:18px;line-height:1.3;margin:4px 0;padding:4px 8px;border-radius:10px;cursor:pointer}
+.lw{display:inline-block;position:relative;padding-top:1.2em;white-space:pre}
+.lw b{position:absolute;top:0;left:0;color:var(--brass);font-size:15px;white-space:nowrap}
+.lyl.on{background:color-mix(in srgb,var(--brass) 22%,transparent)}
+.flyr{margin:0 4px 6px;color:#fff;font-size:17px;min-height:1.3em}
+#lyrIn{width:100%;font:inherit;font-size:16px;border-radius:12px;padding:10px;border:1px solid var(--line2);margin:8px 0;box-sizing:border-box}
+.tapbig{display:block;width:100%;min-height:110px;font-size:18px;margin:10px 0 6px;background:var(--brass);color:#24170F;border-radius:16px}
 .hide{display:none!important}
 @media (prefers-reduced-motion:reduce){.needle i{transition:none}}
 </style>
@@ -231,19 +243,30 @@ pre.txt{white-space:pre;overflow-x:auto;font-size:13px;background:var(--bg);padd
  </div>
  <div class="row" style="margin-top:10px"><span class="msg">Chép:</span>
   <div class="seg" id="trMode"><button data-v="both" class="on">Cả hai</button><button data-v="chord">Hợp âm</button><button data-v="note">Tab nốt</button></div></div>
- <p class="msg" id="trMsg">Nên dùng video chỉ có tiếng đàn, rõ, ít tiếng nói. App chép tốt hợp âm trưởng, thứ, 7 và giai điệu một nốt; đoạn rải nhiều nốt cùng lúc sẽ được chép thành hợp âm.</p>
+ <p class="msg" id="trMsg">Video hướng dẫn có lời giảng hay tiếng hát cũng được: app tự bỏ qua tiếng nói, tự bù khi đàn lên dây lệch. App chép tốt hợp âm trưởng, thứ, 7, giai điệu một nốt và kiểu quạt tay phải; đoạn rải nhiều nốt cùng lúc sẽ được chép thành hợp âm.</p>
  <div class="meter hide" id="trBar"><i></i></div>
 </div>
 <div id="trOut" class="hide">
  <div class="follow">
   <video id="trVid" controls playsinline preload="metadata"></video>
   <div class="now"><div><small>Đang chơi</small><b id="fNow">–</b><span id="fNext"></span></div><div id="fDiag" class="chd"></div></div>
+  <p id="fLyr" class="flyr"></p>
   <div class="row" style="gap:6px"><span class="msg" style="color:#D8C7B2">Tốc độ</span><div class="seg dk" id="trRate"><button data-v=".5">0.5×</button><button data-v=".75">0.75×</button><button data-v="1" class="on">1×</button></div>
   <label class="btn hide" for="trRepick" id="trRepickL">Chọn lại video để phát kèm</label><input id="trRepick" type="file" accept="video/*,audio/*" class="hide"></div>
  </div>
  <div class="card"><div class="row" style="justify-content:space-between"><h3 id="trTitle">Bản chép</h3>
-  <div class="row" style="gap:6px"><button id="trCopy">Sao chép văn bản</button><button id="trPractice">Luyện với micro</button></div></div>
-  <p class="msg" id="trInfo"></p><div id="trSheet"></div></div>
+  <div class="row" style="gap:6px"><button id="trEditBtn">Sửa</button><button id="trCopy">Sao chép văn bản</button><button id="trPractice">Luyện với micro</button></div></div>
+  <p class="msg" id="trInfo"></p>
+  <div class="row" style="gap:8px"><select id="trCapo" aria-label="Capo"></select><span class="msg" id="trCapoHint"></span></div>
+  <div class="seg" id="trViewSeg" style="margin-top:10px"><button data-v="sheet" class="on">Hợp âm &amp; tab</button><button data-v="lyr">Lời + hợp âm</button></div>
+  <div id="trPaneSheet"><div id="trSheet"></div></div>
+  <div id="trPaneLyr" class="hide">
+   <div class="row" style="gap:6px;margin-top:8px"><button id="lyrEdit">Dán / sửa lời</button><button id="lyrSync" class="primary">Đồng bộ với video</button><span class="msg" id="lyrMsg"></span></div>
+   <div id="lyrBox" class="hide"><textarea id="lyrIn" rows="8" placeholder="Mỗi câu hát một dòng"></textarea><div class="row" style="gap:6px"><button id="lyrSave" class="primary">Lưu lời</button><button id="lyrCancel">Huỷ</button></div></div>
+   <div id="lyrTap" class="hide"><button id="lyrTapBtn" class="tapbig"></button><button id="lyrStop">Dừng</button></div>
+   <div id="trLyr"></div>
+  </div></div>
+ <div class="card"><h3>Tay phải đánh thế nào</h3><p class="msg">X = quạt xuống, L = quạt lên, · = nghỉ (tay vẫn vung nhưng không chạm dây). Mỗi ô là nửa phách.</p><div id="trRhythm"></div></div>
  <div id="trChal"></div>
  <details class="card"><summary><b>Bản văn bản</b> (để dán vào ghi chú hoặc gửi bạn bè)</summary><pre id="trText" class="txt"></pre></details>
 </div>
@@ -608,26 +631,33 @@ $('#chords').addEventListener('click',e=>{const b=e.target.closest('[data-c]');i
 renderChords();
 
 /* ---------- analysis ---------- */
+let fftN=0,cosT,sinT,rev;
+function fftPrep(N){fftN=N;cosT=new Float64Array(N/2);sinT=new Float64Array(N/2);for(let i=0;i<N/2;i++){cosT[i]=Math.cos(2*Math.PI*i/N);sinT[i]=-Math.sin(2*Math.PI*i/N)}
+ rev=new Uint32Array(N);const bits=Math.log2(N);for(let i=0;i<N;i++){let r=0;for(let j=0;j<bits;j++)r=(r<<1)|((i>>j)&1);rev[i]=r}}
+// in-place complex FFT (inputs in natural order)
+function fftC(re,im){const N=re.length;if(N!==fftN)fftPrep(N);
+ for(let i=0;i<N;i++){const j=rev[i];if(j>i){let t=re[i];re[i]=re[j];re[j]=t;t=im[i];im[i]=im[j];im[j]=t}}
+ for(let s=2;s<=N;s<<=1){const h=s>>1,st=N/s;for(let i=0;i<N;i+=s)for(let j=0;j<h;j++){const k=j*st,a=i+j,b=a+h,tr=cosT[k]*re[b]-sinT[k]*im[b],ti=cosT[k]*im[b]+sinT[k]*re[b];
+  re[b]=re[a]-tr;im[b]=im[a]-ti;re[a]+=tr;im[a]+=ti}}}
+function fftMag(x){const N=x.length,re=new Float64Array(N),im=new Float64Array(N);
+ for(let i=0;i<N;i++)re[i]=x[i]*(.5-.5*Math.cos(2*Math.PI*i/(N-1)));fftC(re,im);
+ const m=new Float32Array(N/2);for(let i=0;i<N/2;i++)m[i]=Math.hypot(re[i],im[i]);return m}
+// McLeod NSDF, autocorrelation via FFT so it is fast enough to scan a whole video
 function detectPitch(buf,sr){
  const N=buf.length;let rms=0;for(let i=0;i<N;i++)rms+=buf[i]*buf[i];rms=Math.sqrt(rms/N);if(rms<.008)return null;
  const minL=Math.floor(sr/1100),maxL=Math.min(Math.floor(sr/70),N>>1),ns=new Float32Array(maxL+2);
- for(let t=minL;t<=maxL+1;t++){let a=0,m=0;for(let i=0,e=N-t;i<e;i++){const x=buf[i],y=buf[i+t];a+=x*y;m+=x*x+y*y}ns[t]=m?2*a/m:0}
+ let M=1;while(M<2*N)M<<=1;const re=new Float64Array(M),im=new Float64Array(M),cs=new Float64Array(N+1);
+ for(let i=0;i<N;i++){re[i]=buf[i];cs[i+1]=cs[i]+buf[i]*buf[i]}
+ fftC(re,im);for(let i=0;i<M;i++){re[i]=re[i]*re[i]+im[i]*im[i];im[i]=0}fftC(re,im);
+ for(let t=minL;t<=maxL+1;t++){const m=cs[N-t]+cs[N]-cs[t];ns[t]=m?2*(re[t]/M)/m:0}
  let t=minL;while(t<=maxL&&ns[t]>0)t++;if(t>maxL)return null;
  const peaks=[];let best=-1,bt=0,pos=false;
  for(;t<=maxL;t++){if(ns[t]>0){pos=true;if(ns[t]>best){best=ns[t];bt=t}}else if(pos){peaks.push([bt,best]);pos=false;best=-1}}
  if(pos)peaks.push([bt,best]);if(!peaks.length)return null;
- const M=Math.max(...peaks.map(p=>p[1]));const p=peaks.find(p=>p[1]>=.88*M);if(p[1]<.6)return null;
+ const Mx=Math.max(...peaks.map(p=>p[1]));const p=peaks.find(p=>p[1]>=.88*Mx);if(p[1]<.6)return null;
  const k=p[0],a=ns[k-1],b=ns[k],c=ns[k+1],sh=(a-c)/(2*(a-2*b+c))||0;
  return {f:sr/(k+sh),clar:p[1],rms};
 }
-let fftN=0,cosT,sinT,rev;
-function fftPrep(N){fftN=N;cosT=new Float64Array(N/2);sinT=new Float64Array(N/2);for(let i=0;i<N/2;i++){cosT[i]=Math.cos(2*Math.PI*i/N);sinT[i]=-Math.sin(2*Math.PI*i/N)}
- rev=new Uint32Array(N);const bits=Math.log2(N);for(let i=0;i<N;i++){let r=0;for(let j=0;j<bits;j++)r=(r<<1)|((i>>j)&1);rev[i]=r}}
-function fftMag(x){const N=x.length;if(N!==fftN)fftPrep(N);const re=new Float64Array(N),im=new Float64Array(N);
- for(let i=0;i<N;i++)re[rev[i]]=x[i]*(.5-.5*Math.cos(2*Math.PI*i/(N-1)));
- for(let s=2;s<=N;s<<=1){const h=s>>1,st=N/s;for(let i=0;i<N;i+=s)for(let j=0;j<h;j++){const k=j*st,tr=cosT[k]*re[i+j+h]-sinT[k]*im[i+j+h],ti=cosT[k]*im[i+j+h]+sinT[k]*re[i+j+h];
-  re[i+j+h]=re[i+j]-tr;im[i+j+h]=im[i+j]-ti;re[i+j]+=tr;im[i+j]+=ti}}
- const m=new Float32Array(N/2);for(let i=0;i<N/2;i++)m[i]=Math.hypot(re[i],im[i]);return m}
 function chroma(buf,sr){
  const m=fftMag(buf),N=buf.length,c=new Float32Array(12),pk=[];c.pk=pk;let mx=0;
  const lo=Math.ceil(70*N/sr),hi=Math.floor(1800*N/sr);for(let k=lo;k<=hi;k++)if(m[k]>mx)mx=m[k];if(!mx)return null;
@@ -832,77 +862,204 @@ $('#scTest').onclick=()=>{const sc=SCALES[scI],el=$('#scChal');el.className='cha
  makeChallenge(box,scaleBox(sc,scRoot).map(b=>({k:'n',s:b.s,f:b.f})));el.scrollIntoView({behavior:'smooth'})};
 renderScale();
 
-/* ---------- transcribe: video / audio -> chord chart + tab ---------- */
-let trMode='both',trSheet=null,trRaf=0;
-const TR_HOP=.06,TR_MAX=360;
+/* ---------- transcribe: video / audio -> chords, tab, strumming, lyrics ---------- */
+let trMode='both',trSheet=null,trRaf=0,trEdit=false,trView='sheet',sync=null;
+const TR_HOP=.05,TR_MAX=360;
+const HARM=[[0,1],[0,.55],[7,.42],[0,.3],[4,.22],[7,.18],[10,.15]];// harmonics 1-7 of each chord note (the 7th lands near the minor 7th)
+const TMPL=[];[['',[0,4,7]],['m',[0,3,7]],['7',[0,4,7,10]]].forEach(([suf,iv])=>{for(let r=0;r<12;r++){const t=new Float32Array(12);
+ iv.forEach((x,k)=>HARM.forEach(([o,w])=>t[(r+x+o)%12]+=(k===3?.7:1)*w));const n=Math.hypot(...t);for(let i=0;i<12;i++)t[i]/=n;TMPL.push({name:NAMES[r]+suf,root:r,seven:iv.length>3,t})}});
+const ENH={Db:'C#','D#':'Eb',Gb:'F#',Ab:'G#','A#':'Bb'};
+function transpose(name,k){const m=name.match(/^([A-G][#b]?)(.*)$/);if(!m||!k)return name;const r=ENH[m[1]]||m[1],i=NAMES.indexOf(r);return i<0?name:NAMES[((i+k)%12+12)%12]+m[2]}
+const OPENSET=['C','D','E','G','A','Am','Em','Dm','A7','D7','E7','G7','C7','B7'];
+function framePeaks(fr,sr){const m=fftMag(fr),N=fr.length,lo=Math.ceil(55*N/sr),hi=Math.floor(2200*N/sr);let mx=0;for(let k=lo;k<=hi;k++)if(m[k]>mx)mx=m[k];
+ const pk=[];if(!mx)return pk;for(let k=lo+1;k<hi;k++){const v=m[k];if(v<mx*.03||v<m[k-1]||v<=m[k+1])continue;const a=m[k-1],c=m[k+1],d=(a-c)/(2*(a-2*v+c))||0;pk.push([(k+d)*sr/N,v])}
+ pk.sort((a,b)=>b[1]-a[1]);return pk.slice(0,50)}
+function single2(pk,raw){if(!raw||!pk.length)return false;let tot=0,har=0,mx=0,f0=0;
+ for(const [f,v] of pk){tot+=v;if(v>mx)mx=v;const r=f/raw.f,n=Math.round(r);if(n>=1&&Math.abs(r-n)<.03*n)har+=v;if(Math.abs(r-1)<.03)f0=Math.max(f0,v)}return f0>.15*mx&&har/tot>.85}
+function viterbi(sc,T,K,P){const back=new Int16Array(T*K);let dp=new Float32Array(K),nd=new Float32Array(K);for(let k=0;k<K;k++)dp[k]=sc[k];
+ for(let t=1;t<T;t++){let bi=0;for(let k=1;k<K;k++)if(dp[k]>dp[bi])bi=k;const bv=dp[bi]-P,o=t*K;
+  for(let k=0;k<K;k++){if(dp[k]>=bv){nd[k]=dp[k]+sc[o+k];back[o+k]=k}else{nd[k]=bv+sc[o+k];back[o+k]=bi}}const tmp=dp;dp=nd;nd=tmp}
+ let k=0;for(let j=1;j<K;j++)if(dp[j]>dp[k])k=j;const path=new Int16Array(T);for(let t=T-1;t>=0;t--){path[t]=k;k=back[t*K+k]}return path}
+// onsets from spectral flux (5 ms hop); direction from which band rises first: down strum hits bass strings first
+function onsetsOf(x,sr){const W=sr>32000?1024:512,h=Math.round(sr*.005),n=Math.floor((x.length-W)/h),bin=sr/W;
+ const lo1=Math.round(70/bin),lo2=Math.round(330/bin),hi1=Math.round(1000/bin),hi2=Math.min(W/2-1,Math.round(5000/bin));
+ const FL=new Float32Array(n),FLo=new Float32Array(n),FHi=new Float32Array(n);let prev=null;const fr=new Float32Array(W);
+ for(let i=0;i<n;i++){fr.set(x.subarray(i*h,i*h+W));const m=fftMag(fr);for(let k=0;k<m.length;k++)m[k]=Math.log(1+100*m[k]);
+  if(prev){let a=0,l=0,g=0;for(let k=lo1;k<=hi2;k++){const d=m[k]-prev[k];if(d>0){a+=d;if(k<=lo2)l+=d;else if(k>=hi1)g+=d}}FL[i]=a;FLo[i]=l;FHi[i]=g}prev=m;
+ }
+ const sm=a=>a.map((v,i)=>(a[i-1]||0)*.25+v*.5+(a[i+1]||0)*.25),F=sm(FL),Lo=sm(FLo),Hi=sm(FHi);
+ let mx=0;for(let i=0;i<n;i++)if(F[i]>mx)mx=F[i];const out=[],win=200;
+ for(let i=10;i<n-10;i++){let pk=true;for(let k=i-10;k<=i+10;k++)if(F[k]>F[i]){pk=false;break}if(!pk)continue;
+  let s=0,c=0;for(let k=Math.max(0,i-win);k<Math.min(n,i+win);k++){s+=F[k];c++}const mu=s/c;if(F[i]<Math.max(.08*mx,1.2*mu))continue;
+  let tl=0,wl=0,th=0,wh=0,el=0,eh=0;for(let k=i-8;k<=i+8;k++){tl+=k*Lo[k];wl+=Lo[k];th+=k*Hi[k];wh+=Hi[k]}
+  out.push({t:(i*h+W/2)/sr,str:F[i]/mx,lag:wl&&wh?(th/wh-tl/wl)*h/sr*1000:0,bal:Math.log((wl+1e-3)/(wh+1e-3))})}
+ return out}
+function strumPattern(ons,regions){
+ const on=ons.filter(o=>regions.some(r=>o.t>=r.t-.08&&o.t<r.e)),span=regions.reduce((a,r)=>a+r.e-r.t,0);if(on.length<8||on.length<span*1.2)return null;// fewer than ~1 stroke a second: chords are just struck, not strummed
+ // eighth-note length from inter-onset intervals, preferring the plainest grid that explains them
+ const ioi=[];for(let i=1;i<on.length;i++){const d=on[i].t-on[i-1].t;if(d>.1&&d<1.3)ioi.push(d)}
+ const KW=[0,1,.85,.55,.4,.25,.2,.15,.1];let E=.25,bs=-1;
+ for(let e=.15;e<=.45;e+=.0025){let s=0;ioi.forEach(d=>{const k=Math.round(d/e);if(k<1||k>8)return;const er=(d-k*e)/.02;s+=KW[k]*Math.exp(-er*er)});if(s>bs){bs=s;E=e}}
+ // grid phase
+ let ph=0,bp=-1;for(let p=0;p<E;p+=.005){let s=0;on.forEach(o=>{const r=((o.t-p)/E)%1,d=Math.min(r,1-r)*E;s+=o.str*Math.exp(-((d/.025)**2))});if(s>bp){bp=s;ph=p}}
+ const slotOf=t=>Math.round((t-ph)/E);
+ // bars start where each chord starts (sections between talking need not line up with each other)
+ const bars=[];regions.forEach(r=>{const s0=Math.round((r.t-.08-ph)/E),s1=slotOf(r.e);for(let b=s0;b+8<=s1+1;b+=8)bars.push({s0:b,h:Array(8).fill(0)})});
+ on.forEach(o=>{const sl=slotOf(o.t);bars.forEach(b=>{if(sl>=b.s0&&sl<b.s0+8)b.h[sl-b.s0]=1})});
+ const full=bars;if(!full.length)return null;
+ if(full.length<2)return null;
+ const slots=Array(8).fill('').map((_,i)=>full.filter(b=>b.h[i]).length>=full.length*.5?(i%2?'L':'X'):'');
+ if(!slots.some(Boolean))return null;
+ const conf=full.reduce((a,b)=>a+b.h.filter((v,i)=>!!v===!!slots[i]).length/8,0)/full.length;
+ let match=null,ms=0;PATS.filter(p=>p.s.length===8&&p.g==='quat').forEach(p=>{let m=0;p.s.forEach((v,i)=>{if(!!v===!!slots[i])m++});if(m>ms){ms=m;match=p}});
+ return{bpm:Math.round(30/E),slots,conf:+conf.toFixed(2),dirKnown:false,match:ms>=8?match.n:null,near:ms>=7?match.n:null}}
 async function transcribe(file,mode,onProg){
  const a=ac(),audio=await a.decodeAudioData(await file.arrayBuffer()),sr=audio.sampleRate,len=Math.min(audio.length,sr*TR_MAX),x=new Float32Array(len);
  for(let ch=0;ch<audio.numberOfChannels;ch++){const d=audio.getChannelData(ch);for(let i=0;i<len;i++)x[i]+=d[i]/audio.numberOfChannels}
  let peak=0;for(let i=0;i<len;i+=7)peak=Math.max(peak,Math.abs(x[i]));const g=peak>0&&peak<.5?.5/peak:1;if(g!==1)for(let i=0;i<len;i++)x[i]*=g;
- const hop=Math.floor(sr*TR_HOP),W=8192,F=[];let em=null;
+ const hop=Math.floor(sr*TR_HOP),W=8192,F=[];
  for(let s=0,n=0;s+W<=len;s+=hop,n++){const fr=x.subarray(s,s+W);let rms=0;for(let i=4096;i<W;i++)rms+=fr[i]*fr[i];rms=Math.sqrt(rms/4096);
-  const raw=rms>.01?detectPitch(fr.subarray(4096),sr):null,c=rms>.012?chroma(fr,sr):null,one=isSingle(c,raw);
-  if(c&&!one)em=em?em.map((v,i)=>v*.6+c[i]*.4):c;else em=null;const m=em?matchChord(em):null;
-  F.push({t:(s+W-2048)/sr,rms,note:raw&&raw.clar>.85&&(one||raw.clar>.95)?Math.round(69+12*Math.log2(raw.f/440)):null,ch:m&&m.sc>.72?m.name:''});
-  if(n%30===0){onProg(s/len);await new Promise(r=>setTimeout(r))}}
- // chords: majority filter then runs
+  const raw=rms>.01?detectPitch(fr.subarray(4096),sr):null;F.push({t:(s+W-2048)/sr,rms,raw,pk:rms>.01?framePeaks(fr,sr):[]});
+  if(n%40===0){onProg(.85*s/len);await new Promise(r=>setTimeout(r))}}
+ // 1. how far the guitar is from A440
+ let cs=0,sn=0;F.forEach(f=>{if(f.rms<.02)return;for(const [fr,v] of f.pk.slice(0,10)){const m=69+12*Math.log2(fr/440),dd=m-Math.round(m);cs+=v*Math.cos(2*Math.PI*dd);sn+=v*Math.sin(2*Math.PI*dd)}});
+ const off=Math.atan2(sn,cs)/(2*Math.PI),midiOf=f=>69+12*Math.log2(f/440)-off;
+ // 2. speech: pitch that keeps sliding frame after frame
+ F.forEach(f=>{f.fm=f.raw&&f.raw.clar>.6?midiOf(f.raw.f):null;f.single=single2(f.pk,f.raw)});
+ F.forEach((f,i)=>{const p=F[i-1],q=F[i-2];const d1=p&&f.fm!=null&&p.fm!=null?Math.abs(f.fm-p.fm):0,d2=q&&p&&p.fm!=null&&q.fm!=null?Math.abs(p.fm-q.fm):0;f.glide=d1>.2&&d1<2.5&&d2>.2&&d2<2.5});
+ F.forEach((f,i)=>{let gl=0,v=0,n=0;for(let k=Math.max(0,i-7);k<=Math.min(F.length-1,i+7);k++){n++;if(F[k].glide)gl++;if(F[k].fm!=null)v++}f.speech=v>=n*.35&&gl>=v*.22});
+ let speechT=0;F.forEach(f=>{if(f.speech)speechT+=TR_HOP});
+ // 3. chords: harmonic-aware templates + bass, smoothed with Viterbi
+ const S=TMPL.length,K=S+1,sc=new Float32Array(F.length*K);
+ F.forEach((f,i)=>{const o=i*K;
+  if(f.speech){sc[o+S]=1;return}
+  if(f.rms<.012||!f.pk.length){sc.fill(.5,o,o+K);return}
+  const c=new Float32Array(12),bass=new Float32Array(12);
+  const pv=F[i-1]?F[i-1].pk:[],pv2=F[i-2]?F[i-2].pk:[],near=(l,fr)=>l.some(q=>Math.abs(q[0]/fr-1)<.005),stab=fr=>near(pv,fr)&&near(pv2,fr)?1:near(pv,fr)?.35:.15;// guitar partials hold still, speech and vibrato glide
+  for(const [fr,v] of f.pk){const m=midiOf(fr),pc=((Math.round(m)%12)+12)%12,w=stab(fr);c[pc]+=w*Math.sqrt(v)/(1+Math.max(0,(m-60)/24));if(fr<260)bass[pc]+=w*v}
+  const n=Math.hypot(...c)||1;let bp=-1,bm=0;for(let k=0;k<12;k++)if(bass[k]>bm){bm=bass[k];bp=k}
+  TMPL.forEach((t,s)=>{let d=0;for(let k=0;k<12;k++)d+=c[k]*t.t[k];sc[o+s]=d/n+(t.root===bp?.05:0)-(t.seven?.05:0)});
+  sc[o+S]=f.single&&mode!=='chord'?.92:.7});
  let chords=[];
- if(mode!=='note'){const lab=F.map((f,i)=>{const cnt={};for(let k=Math.max(0,i-4);k<=Math.min(F.length-1,i+4);k++)cnt[F[k].ch]=(cnt[F[k].ch]||0)+1;
-   return Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0][0]});
-  lab.forEach((l,i)=>{const t=F[i].t,last=chords[chords.length-1];if(last&&last.n===l)last.e=t+TR_HOP;else chords.push({n:l,t,e:t+TR_HOP})});
-  chords=chords.filter(c=>c.n&&c.e-c.t>=.7);const m=[];chords.forEach(c=>{const l=m[m.length-1];if(l&&l.n===c.n&&c.t-l.e<1)l.e=c.e;else m.push(c)});chords=m}
- // single notes: onset on pitch change or re-attack
+ if(mode!=='note'){const path=viterbi(sc,F.length,K,1.0);let cur=null;
+  F.forEach((f,i)=>{const s=path[i];if(cur&&cur.s===s){cur.e=f.t+TR_HOP;cur.q+=sc[i*K+s];cur.n2++}else{cur={s,t:f.t,e:f.t+TR_HOP,q:sc[i*K+s],n2:1};chords.push(cur)}});
+  chords=chords.filter(c=>c.s<S&&c.e-c.t>=.6).map(c=>({n:TMPL[c.s].name,t:+c.t.toFixed(2),e:+c.e.toFixed(2),q:+(c.q/c.n2).toFixed(2)}));
+  const m=[];chords.forEach(c=>{const l=m[m.length-1];if(l&&l.n===c.n&&c.t-l.e<1){l.e=c.e;l.q=Math.max(l.q,c.q)}else m.push(c)});chords=m}
+ const ons=onsetsOf(x,sr);
+ // 4. single notes: stable pitch, plucked envelope, starts with a pick attack, not speech, not inside a chord
  let notes=[];
- if(mode!=='chord'){let cur=null,miss=0;
-  F.forEach((f,i)=>{const prev=F[i-1];const attack=prev&&f.rms>prev.rms*1.6&&f.rms>.03;
-   if(f.note!=null&&f.note>=40&&f.note<=88){if(cur&&cur.m===f.note&&!attack){cur.e=f.t+TR_HOP;miss=0}else{if(cur)notes.push(cur);cur={m:f.note,t:f.t,e:f.t+TR_HOP};miss=0}}
-   else if(cur&&++miss>=2){notes.push(cur);cur=null}});
-  if(cur)notes.push(cur);notes=notes.filter(n=>n.e-n.t>=.11);
-  if(mode==='both')notes=notes.filter(n=>!chords.some(c=>n.t>=c.t-.1&&n.t<c.e));
-  fretNotes(notes)}
- return{chords,notes,dur:len/sr}}
-// pick string/fret for each note: Viterbi that keeps the hand in one place and prefers low frets
-function fretNotes(notes){
- const cand=m=>OPEN.map(o=>({s:o.s,f:m-o.m})).filter(c=>c.f>=0&&c.f<=15);
- const cost=(a,b)=>{const move=b.f===0||a.f===0?.5:Math.abs(b.f-a.f);return move+.12*b.f+(b.f>12?2:0)};
- let prev=null;
- notes.forEach((n,i)=>{const cs=cand(n.m);if(!cs.length){n.s=null;return}
-  const gap=i&&n.t-notes[i-1].e>1.5;
-  n._c=cs.map(c=>{if(!prev||gap)return{...c,tot:.12*c.f,back:-1};let best=null;prev.forEach((p,k)=>{const v=p.tot+cost(p,c);if(!best||v<best.tot)best={...c,tot:v,back:k}});return best});prev=n._c});
- let k=-1;for(let i=notes.length-1;i>=0;i--){const n=notes[i];if(!n._c)continue;const c=k<0?n._c.reduce((a,b)=>b.tot<a.tot?b:a):n._c[k];n.s=c.s;n.f=c.f;k=c.back;
-  const gap=i&&n.t-notes[i-1].e>1.5;if(gap)k=-1;delete n._c}}
-// blocks in time order: runs of chords, and tab phrases
-function sheetBlocks(sh){const items=[...sh.chords.map(c=>({k:'c',...c})),...sh.notes.filter(n=>n.s).map(n=>({k:'n',...n}))].sort((a,b)=>a.t-b.t);
+ if(mode!=='chord'){const inCh=t=>chords.some(c=>t>=c.t-.05&&t<c.e);let cur=null,miss=0;
+  const close=()=>{if(!cur)return;const fm=cur.fm,mu=fm.reduce((a,b)=>a+b)/fm.length,sd=Math.sqrt(fm.reduce((a,b)=>a+(b-mu)**2,0)/fm.length),pi=cur.r.indexOf(Math.max(...cur.r));
+   const ns=F.some(g=>g.speech&&g.t>cur.t-.4&&g.t<cur.e+.4);// right next to talking: only trust longer notes
+   const hit=ons.some(o=>o.t>cur.t-.15&&o.t<cur.t+.06);
+   if(hit&&cur.e-cur.t>=(ns?.2:.095)&&sd<=.12&&pi<=Math.max(2,cur.r.length*.45))notes.push({m:Math.round(mu),t:+cur.t.toFixed(2),e:+cur.e.toFixed(2)});cur=null};
+  F.forEach((f,i)=>{const p=F[i-1],ok=f.fm!=null&&f.raw.clar>.85&&(f.single||f.raw.clar>.9)&&!f.speech&&!(mode==='both'&&inCh(f.t));
+   const attack=p&&f.rms>p.rms*1.5&&f.rms>.03;
+   if(ok){const m=Math.round(f.fm);if(cur&&Math.round(cur.fm[0])===m&&!attack){cur.e=f.t+TR_HOP;cur.fm.push(f.fm);cur.r.push(f.rms);miss=0}else{close();cur={t:f.t,e:f.t+TR_HOP,fm:[f.fm],r:[f.rms]};miss=0}}
+   else if(cur&&++miss>=2)close()});close();
+  notes=notes.filter(n=>n.m>=40&&n.m<=88);
+  notes=notes.filter(n=>n.e-n.t>=.25||notes.some(o=>o!==n&&Math.abs(o.t-n.t)<1.5))}// a lone blip is usually a word, not a riff
+ onProg(.95);await new Promise(r=>setTimeout(r));
+ // 5. right hand: strum timing and direction inside chord sections
+ const rhythm=chords.length?strumPattern(ons,chords):null;
+ const sh={chords,notes,dur:len/sr,tune:Math.round(off*100),speech:Math.round(speechT),rhythm,capo:0,lyrics:[]};fretNotes(sh);return sh}
+// string/fret for each note: Viterbi keeping the hand in one place, frets measured from the capo
+function fretNotes(sh){const notes=sh.notes,cp=sh.capo||0;
+ const cand=m=>OPEN.map(o=>({s:o.s,f:m-o.m})).filter(c=>c.f>=cp&&c.f<=cp+15);
+ const cost=(a,b)=>{const move=b.f===cp||a.f===cp?.5:Math.abs(b.f-a.f);return move+.12*(b.f-cp)+(b.f-cp>12?2:0)};
+ let prev=null;notes.forEach((n,i)=>{const cs=cand(n.m);if(!cs.length){n.s=null;n._c=null;return}const gap=i&&n.t-notes[i-1].e>1.5;
+  n._c=cs.map(c=>{if(!prev||gap)return{...c,tot:.12*(c.f-cp),back:-1};let best=null;prev.forEach((p,k)=>{const v=p.tot+cost(p,c);if(!best||v<best.tot)best={...c,tot:v,back:k}});return best});prev=n._c});
+ let k=-1;for(let i=notes.length-1;i>=0;i--){const n=notes[i];if(!n._c){delete n._c;continue}const c=k<0?n._c.reduce((a,b)=>b.tot<a.tot?b:a):n._c[k];n.s=c.s;n.f=c.f;k=c.back;delete n._c}}
+const cName=c=>transpose(c.n,-(trSheet.capo||0));
+const fRel=n=>n.f-(trSheet.capo||0);
+function capoHint(sh){let best=0,bc=-1;for(let k=0;k<=7;k++){const c=sh.chords.filter(x=>OPENSET.includes(transpose(x.n,-k))).length;if(c>bc+(k?1:0)){bc=c;best=k}}return best}
+function sheetBlocks(sh){const items=[...sh.chords.map((c,i)=>({k:'c',i,...c})),...sh.notes.map((n,i)=>({k:'n',i,...n})).filter(n=>n.s)].sort((a,b)=>a.t-b.t);
  const out=[];items.forEach(it=>{const l=out[out.length-1];
   if(it.k==='c'){if(l&&l.k==='c'&&l.items.length<8)l.items.push(it);else out.push({k:'c',items:[it]})}
-  else{const lastN=l&&l.k==='n'&&l.items[l.items.length-1];if(lastN&&it.t-lastN.e<1.5&&l.items.length<16)l.items.push(it);else out.push({k:'n',items:[it]})}});
- return out}
+  else{const ln=l&&l.k==='n'&&l.items[l.items.length-1];if(ln&&it.t-ln.e<1.5&&l.items.length<16)l.items.push(it);else out.push({k:'n',items:[it]})}});return out}
 const ROWS=['e','B','G','D','A','E'];
-function sheetText(sh){let o=`${sh.name}\nChép bằng Guitar Zero · dài ${fmt(sh.dur)}\n\n`;
- sheetBlocks(sh).forEach(b=>{if(b.k==='c')o+=b.items.map(c=>`[${fmt(c.t)}] ${c.n}`).join('   ')+'\n\n';
-  else{o+=`Tab ${fmt(b.items[0].t)}\n`;ROWS.forEach((r,ri)=>{o+=r+'|-'+b.items.map(n=>{const v=n.s===ri+1?String(n.f):'';return(v||'-').padEnd(2,'-')+'-'}).join('')+'|\n'});o+='\n'}});
+// lyrics: line i starts at its synced time; chords that start inside the line sit above the nearest word
+function lyricLines(sh){const L=sh.lyrics||[];if(!L.length)return[];const ch=sh.chords;const first=ch.length?ch[0].t:0,last=ch.length?ch[ch.length-1].e:sh.dur;
+ const times=L.map((l,i)=>l.t!=null?l.t:first+(last-first)*i/L.length);
+ return L.map((l,i)=>{const st=times[i],en=i+1<L.length?times[i+1]:Math.min(sh.dur,st+Math.max(4,(last-first)/L.length));
+  const words=l.text.split(/(\s+)/);const starts=[];let p=0;words.forEach(w=>{starts.push(p);p+=w.length});const total=Math.max(1,p);
+  const marks=[];const at=ch.filter(c=>c.t<=st+.4&&c.e>st+.4).pop()||ch.find(c=>c.t<=st&&c.e>st);if(at)marks.push({c:at,pos:0});// a tap is often a little early or late
+  ch.filter(c=>c!==at&&c.t>st&&c.t<en-.4).forEach(c=>marks.push({c,pos:Math.round((c.t-st)/(en-st)*total)}));
+  const wi=marks.map(m=>{let best=0;words.forEach((w,j)=>{if(/\S/.test(w)&&Math.abs(starts[j]-m.pos)<Math.abs(starts[best]-m.pos))best=j});return best});
+  return{st,en,words,marks,wi,synced:l.t!=null}})}
+function sheetText(sh){let o=`${sh.name}\nChép bằng Guitar Zero · dài ${fmt(sh.dur)}${sh.capo?` · capo ${sh.capo}`:''}\n`;
+ if(sh.rhythm)o+=`Tay phải: ${sh.rhythm.slots.map(s=>s||'·').join(' ')} · khoảng ${sh.rhythm.bpm} BPM${sh.rhythm.match?` (điệu ${sh.rhythm.match})`:''}\n`;o+='\n';
+ const ll=lyricLines(sh);
+ if(ll.length){ll.forEach(l=>{let s='';l.words.forEach((w,j)=>{l.marks.forEach((m,k)=>{if(l.wi[k]===j)s+=`[${cName(m.c)}]`});s+=w});o+=s+'\n'});o+='\n'}
+ sheetBlocks(sh).forEach(b=>{if(b.k==='c')o+=b.items.map(c=>`[${fmt(c.t)}] ${cName(c)}`).join('   ')+'\n\n';
+  else{o+=`Tab ${fmt(b.items[0].t)}\n`;ROWS.forEach((r,ri)=>{o+=r+'|-'+b.items.map(n=>{const v=n.s===ri+1?String(fRel(n)):'';return(v||'-').padEnd(2,'-')+'-'}).join('')+'|\n'});o+='\n'}});
  return o}
 function renderSheet(){const sh=trSheet;$('#trTitle').textContent=sh.name;
- $('#trInfo').textContent=`${fmt(sh.dur)} · ${sh.chords.length} hợp âm · ${sh.notes.filter(n=>n.s).length} nốt. Chạm vào hợp âm hoặc nốt để tua video tới đó.`;
+ const unsure=sh.chords.filter(c=>c.q!=null&&c.q<.8).length,hint=capoHint(sh);
+ $('#trInfo').innerHTML='';const info=[`${fmt(sh.dur)} · ${sh.chords.length} hợp âm · ${sh.notes.filter(n=>n.s).length} nốt`];
+ if(sh.tune&&Math.abs(sh.tune)>=8)info.push(`đàn trong video lệch ${sh.tune>0?'+':''}${sh.tune} cent, đã tự bù`);
+ if(sh.speech>=2)info.push(`đã bỏ qua khoảng ${sh.speech} giây tiếng nói`);
+ if(unsure)info.push(`${unsure} hợp âm viền đứt là app chưa chắc, hãy nghe lại và sửa nếu sai`);
+ $('#trInfo').textContent=info.join(' · ')+'.';
+ $('#trCapo').value=String(sh.capo||0);$('#trCapoHint').innerHTML=hint&&hint!==(sh.capo||0)?`Gợi ý: kẹp <b>capo ${hint}</b> để bấm toàn hợp âm dễ. <button id="useCapo">Dùng capo ${hint}</button>`:'';
+ const uc=$('#useCapo');if(uc)uc.onclick=()=>setCapo(hint);
+ // right hand
+ const r=sh.rhythm;$('#trRhythm').innerHTML=r?`<div class="slots" style="grid-template-columns:repeat(8,minmax(0,1fr));margin:8px 0">${r.slots.map((s,i)=>`<div><b>${s||'·'}</b><small>${i%2?'và':i/2+1}</small></div>`).join('')}</div>
+  <p class="msg">Khoảng <b>${r.bpm} BPM</b>, nhịp 4/4.${r.match?` Giống điệu <b>${r.match}</b>.`:r.near?` Gần giống điệu ${r.near}.`:''} Chiều quạt suy theo nguyên tắc tay vung đều: xuống ở phách (1 2 3 4), lên ở chữ “và”.${r.conf<.8?' Tay phải trong video thay đổi khá nhiều, đây là kiểu xuất hiện nhiều nhất.':''}</p>
+  <button id="trToRhythm">Tập điệu này ở tab Điệu</button>`:'<p class="msg">Không đủ tiếng quạt để đoán tay phải (video chủ yếu đánh nốt đơn hoặc rải).</p>';
+ const tr=$('#trToRhythm');if(tr)tr.onclick=()=>{const name='Điệu từ video';const old=PATS.findIndex(p=>p.n===name);const p={n:name,sig:'4/4',per:2,g:'quat',bpm:r.bpm,s:r.slots.slice(),d:`Chép từ “${sh.name}”.`};
+  if(old>=0)PATS[old]=p;else PATS.unshift(p);pf='all';pickPat(p);location.hash='#nhip';scrollTo(0,0)};
+ // sheet
  const bl=sheetBlocks(sh);
- $('#trSheet').innerHTML=bl.length?bl.map(b=>b.k==='c'?`<div class="sheet-row">${b.items.map(c=>`<button class="cc" data-t="${c.t}" data-e="${c.e}"><small>${fmt(c.t)}</small><b>${c.n}</b></button>`).join('')}</div>`
-  :`<div class="tabblk"><small>Tab · ${fmt(b.items[0].t)}</small><div class="tabg"><div class="tcol lab">${ROWS.map(r=>`<span>${r}</span>`).join('')}</div>${b.items.map(n=>`<div class="tcol" data-t="${n.t}" data-e="${n.e}">${ROWS.map((r,ri)=>n.s===ri+1?`<span class="n">${n.f}</span>`:'<span></span>').join('')}</div>`).join('')}</div></div>`).join('')
+ $('#trSheet').innerHTML=bl.length?bl.map(b=>b.k==='c'?`<div class="sheet-row">${b.items.map(c=>`<button class="cc ${c.q!=null&&c.q<.8?'unsure':''}" data-ci="${c.i}" data-t="${c.t}" data-e="${c.e}"><small>${fmt(c.t)}</small><b>${cName(c)}</b></button>`).join('')}</div>`
+  :`<div class="tabblk"><small>Tab · ${fmt(b.items[0].t)}${sh.capo?` · tính từ capo ${sh.capo}`:''}</small><div class="tabg"><div class="tcol lab">${ROWS.map(r=>`<span>${r}</span>`).join('')}</div>${b.items.map(n=>`<div class="tcol" data-ni="${n.i}" data-t="${n.t}" data-e="${n.e}">${ROWS.map((r,ri)=>n.s===ri+1?`<span class="n">${fRel(n)}</span>`:'<span></span>').join('')}</div>`).join('')}</div></div>`).join('')
   :'<p class="msg">Không chép được nốt hay hợp âm nào. Thử video có tiếng đàn to, rõ hơn, hoặc đổi chế độ chép.</p>';
- $('#trText').textContent=sheetText(sh);$('#trChal').innerHTML='';$('#trChal').className='';
+ renderLyrics();$('#trText').textContent=sheetText(sh);$('#trChal').innerHTML='';$('#trChal').className='';
+ $('#trEditBtn').textContent=trEdit?'Xong sửa':'Sửa';$('#trSheet').classList.toggle('editing',trEdit);
 }
+function renderLyrics(){const sh=trSheet,ll=lyricLines(sh),box=$('#trLyr');
+ if(!ll.length){box.innerHTML=`<p class="msg">Dán lời bài hát vào đây, mỗi câu một dòng. Sau đó bấm “Đồng bộ” và chạm theo video ở đầu mỗi câu hát, app sẽ đặt hợp âm lên đúng chữ.</p>`;return}
+ box.innerHTML=ll.map((l,i)=>`<p class="lyl" data-li="${i}" data-t="${l.st}" data-e="${l.en}">${l.words.map((w,j)=>{const cs=l.marks.filter((m,k)=>l.wi[k]===j).map(m=>cName(m.c));return cs.length?`<span class="lw"><b>${cs.join(' ')}</b>${esc(w)}</span>`:esc(w)}).join('')}</p>`).join('')+
+  (ll.some(l=>!l.synced)?'<p class="msg">Lời chưa đồng bộ nên vị trí hợp âm chỉ là ước lượng. Bấm “Đồng bộ” để đặt đúng.</p>':'')}
+const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function setCapo(k){trSheet.capo=k;fretNotes(trSheet);saveSheet(trSheet);renderSheet();follow()}
+$('#trCapo').innerHTML=Array.from({length:8},(_,k)=>`<option value="${k}">${k?'Capo '+k:'Không capo'}</option>`).join('');
+$('#trCapo').onchange=e=>setCapo(+e.target.value);
 function follow(){const v=$('#trVid'),t=v.currentTime,sh=trSheet;if(!sh)return;
- document.querySelectorAll('#trSheet [data-t]').forEach(el=>{const on=t>=+el.dataset.t&&t<+el.dataset.e+.15;if(on!==el.classList.contains('on')){el.classList.toggle('on',on);if(on&&!v.paused)el.scrollIntoView({block:'nearest',inline:'center',behavior:'smooth'})}});
- const ci=sh.chords.findIndex(c=>t>=c.t&&t<c.e+.15),ni=sh.notes.findIndex(n=>n.s&&t>=n.t&&t<n.e+.15);
- let now='–',nx='',dgm='';
- if(ni>=0){const n=sh.notes[ni];now=NAMES[n.m%12];nx=`Dây ${n.s} · phím ${n.f}`}
- else if(ci>=0){const c=sh.chords[ci];now=c.n;const cc=CHORDS.find(x=>x.n===c.n);if(cc)dgm=diagram(cc,true);const nc=sh.chords[ci+1];nx=nc?`Tiếp theo: ${nc.n} (sau ${Math.max(0,nc.t-t).toFixed(1)} giây)`:''}
- else{const nc=sh.chords.find(c=>c.t>t),nn=sh.notes.find(n=>n.s&&n.t>t);const up=[nc,nn].filter(Boolean).sort((a,b)=>a.t-b.t)[0];
-  if(up)nx=`Sắp tới: ${up.n||NAMES[up.m%12]} (sau ${(up.t-t).toFixed(1)} giây)`}
+ document.querySelectorAll('#trSheet [data-t],#trLyr [data-t]').forEach(el=>{const on=t>=+el.dataset.t&&t<+el.dataset.e+.1;if(on!==el.classList.contains('on')){el.classList.toggle('on',on);if(on&&!v.paused&&!trEdit)el.scrollIntoView({block:'nearest',inline:'center',behavior:'smooth'})}});
+ const ci=sh.chords.findIndex(c=>t>=c.t&&t<c.e+.1),ni=sh.notes.findIndex(n=>n.s&&t>=n.t&&t<n.e+.1);let now='–',nx='',dgm='';
+ if(ni>=0){const n=sh.notes[ni];now=NAMES[n.m%12];nx=`Dây ${n.s} · phím ${fRel(n)}`}
+ else if(ci>=0){const c=sh.chords[ci];now=cName(c);const cc=CHORDS.find(x=>x.n===now);if(cc)dgm=diagram(cc,true);const nc=sh.chords[ci+1];nx=nc?`Tiếp theo: ${cName(nc)} (sau ${Math.max(0,nc.t-t).toFixed(1)} giây)`:''}
+ else{const nc=sh.chords.find(c=>c.t>t),nn=sh.notes.find(n=>n.s&&n.t>t),up=[nc,nn].filter(Boolean).sort((a,b)=>a.t-b.t)[0];if(up)nx=`Sắp tới: ${up.n?cName(up):NAMES[up.m%12]} (sau ${(up.t-t).toFixed(1)} giây)`}
+ const ll=lyricLines(sh),li=ll.findIndex(l=>t>=l.st&&t<l.en);$('#fLyr').textContent=li>=0?sh.lyrics[li].text:'';
  $('#fNow').textContent=now;$('#fNext').textContent=nx;if($('#fDiag').dataset.k!==now){$('#fDiag').innerHTML=dgm;$('#fDiag').dataset.k=now}}
 function followLoop(){follow();trRaf=$('#trVid').paused?0:requestAnimationFrame(followLoop)}
 $('#trVid').addEventListener('play',()=>{if(!trRaf)followLoop()});$('#trVid').addEventListener('seeked',follow);$('#trVid').addEventListener('timeupdate',()=>{if(!trRaf)follow()});
-$('#trSheet').addEventListener('click',e=>{const el=e.target.closest('[data-t]');if(!el)return;const v=$('#trVid');if(v.src){v.currentTime=+el.dataset.t;follow()}
- const cc=el.classList.contains('cc')?CHORDS.find(x=>x.n===el.querySelector('b').textContent):null;if(v.paused){if(cc)strum(cc);else if(!cc&&el.classList.contains('tcol')){const n=trSheet.notes.find(n=>n.t===+el.dataset.t);if(n)pluck(mf(n.m))}}});
+// edit: chord -> pick another name or delete; tab note -> delete
+const ALLCH=[].concat(...['','m','7'].map(s=>NAMES.map(n=>n+s)));
+$('#trSheet').addEventListener('click',e=>{if(e.target.tagName==='SELECT')return;const el=e.target.closest('[data-t]');if(!el)return;const v=$('#trVid');
+ if(trEdit){if(el.dataset.ci!=null){const c=trSheet.chords[+el.dataset.ci],cur=cName(c);
+   el.innerHTML=`<select aria-label="Đổi hợp âm"><option value="">— chọn —</option><option value="__del">Xoá hợp âm này</option>${ALLCH.map(n=>`<option ${n===cur?'selected':''}>${n}</option>`).join('')}</select>`;
+   const s=el.querySelector('select');s.focus();s.onchange=()=>{if(s.value==='__del')trSheet.chords.splice(+el.dataset.ci,1);else if(s.value){c.n=transpose(s.value,trSheet.capo||0);c.q=1}saveSheet(trSheet);renderSheet()}}
+  else if(el.dataset.ni!=null){trSheet.notes.splice(+el.dataset.ni,1);saveSheet(trSheet);renderSheet()}return}
+ if(v.src){v.currentTime=+el.dataset.t;follow()}
+ if(v.paused){if(el.dataset.ci!=null){const cc=CHORDS.find(x=>x.n===cName(trSheet.chords[+el.dataset.ci]));if(cc)strum(cc)}else if(el.dataset.ni!=null)pluck(mf(trSheet.notes[+el.dataset.ni].m))}});
+$('#trEditBtn').onclick=()=>{trEdit=!trEdit;renderSheet()};
+$('#trLyr').addEventListener('click',e=>{const el=e.target.closest('[data-t]'),v=$('#trVid');if(el&&v.src&&!sync){v.currentTime=+el.dataset.t;follow()}});
+// lyrics editing and tap-to-sync
+$('#lyrEdit').onclick=()=>{$('#lyrBox').classList.remove('hide');$('#lyrIn').value=(trSheet.lyrics||[]).map(l=>l.text).join('\n');$('#lyrIn').focus()};
+$('#lyrSave').onclick=()=>{const old=trSheet.lyrics||[];const lines=$('#lyrIn').value.split('\n').map(s=>s.trim()).filter(Boolean);
+ trSheet.lyrics=lines.map((text,i)=>({text,t:old[i]&&old[i].text===text?old[i].t:null}));$('#lyrBox').classList.add('hide');saveSheet(trSheet);renderSheet()};
+$('#lyrCancel').onclick=()=>$('#lyrBox').classList.add('hide');
+$('#lyrSync').onclick=()=>{const v=$('#trVid');if(!trSheet.lyrics||!trSheet.lyrics.length){$('#lyrEdit').click();return}
+ if(!v.src){$('#lyrMsg').textContent='Cần chọn lại video để đồng bộ.';return}
+ sync={i:0};$('#lyrTap').classList.remove('hide');v.currentTime=0;v.play().catch(()=>{});showSync()};
+function showSync(){const L=trSheet.lyrics;$('#lyrTapBtn').innerHTML=sync.i<L.length?`Chạm khi bắt đầu hát:<br><b>${esc(L[sync.i].text)}</b>`:'Xong';$('#lyrMsg').textContent=`Câu ${Math.min(sync.i+1,L.length)}/${L.length}`}
+$('#lyrTapBtn').onclick=()=>{const L=trSheet.lyrics;if(sync.i<L.length){L[sync.i].t=+$('#trVid').currentTime.toFixed(2);sync.i++}
+ if(sync.i>=L.length){sync=null;$('#lyrTap').classList.add('hide');$('#lyrMsg').textContent='Đã đồng bộ lời.';saveSheet(trSheet);renderSheet()}else showSync()};
+$('#lyrStop').onclick=()=>{sync=null;$('#lyrTap').classList.add('hide');saveSheet(trSheet);renderSheet()};
+$('#trViewSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;trView=b.dataset.v;$('#trViewSeg').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
+ $('#trPaneSheet').classList.toggle('hide',trView!=='sheet');$('#trPaneLyr').classList.toggle('hide',trView!=='lyr')});
 $('#trRate').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('#trVid').playbackRate=+b.dataset.v;$('#trRate').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))});
 $('#trMode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;trMode=b.dataset.v;$('#trMode').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))});
 function setVideo(file){const v=$('#trVid');if(v.dataset.url)URL.revokeObjectURL(v.dataset.url);const u=URL.createObjectURL(file);v.dataset.url=u;v.src=u;v.playbackRate=+$('#trRate .on').dataset.v;$('#trRepickL').classList.add('hide')}
@@ -910,29 +1067,29 @@ async function onTrFile(e){const file=e.target.files[0];e.target.value='';if(!fi
  if(file.size>400e6){$('#trMsg').textContent='File lớn quá (hơn 400 MB). Hãy cắt ngắn video rồi gửi lại.';return}
  $('#trBar').classList.remove('hide');$('#trMsg').textContent='Đang tách tiếng và nghe…';const bar=$('#trBar i');
  try{const r=await transcribe(file,trMode,p=>{bar.style.width=Math.round(p*100)+'%';$('#trMsg').textContent=`Đang chép bài… ${Math.round(p*100)}%`});
-  trSheet={id:Date.now(),name:file.name.replace(/\.[^.]+$/,'')||'Bài mới',date:new Date().toLocaleDateString('vi-VN'),...r};
-  $('#trMsg').textContent=r.dur>=TR_MAX-1?`Đã chép ${TR_MAX/60} phút đầu của video.`:'Chép xong!';
+  trSheet={id:Date.now(),name:file.name.replace(/\.[^.]+$/,'')||'Bài mới',date:new Date().toLocaleDateString('vi-VN'),...r};const h=capoHint(trSheet);
+  $('#trMsg').textContent=r.dur>=TR_MAX-1?`Đã chép ${TR_MAX/60} phút đầu của video.`:'Chép xong!';trEdit=false;
   $('#trOut').classList.remove('hide');setVideo(file);renderSheet();saveSheet(trSheet);follow();$('#trOut').scrollIntoView({behavior:'smooth'})}
- catch(err){$('#trMsg').textContent='Không đọc được tiếng của file này. Thử video mp4 hoặc file mp3, m4a, wav.'}
+ catch(err){console.warn(err);$('#trMsg').textContent='Không đọc được tiếng của file này. Thử video mp4 hoặc file mp3, m4a, wav.'}
  $('#trBar').classList.add('hide');bar.style.width='0'}
 $('#trFile').onchange=onTrFile;$('#trCap').onchange=onTrFile;
 $('#trRepick').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)setVideo(f)};
-// library
 function libLoad(){return store.get('gz-sheets',[])}
 function saveSheet(sh){const lib=libLoad().filter(x=>x.id!==sh.id);lib.unshift(sh);store.set('gz-sheets',lib.slice(0,30));renderLib()}
-function renderLib(){const lib=libLoad();$('#trLib').innerHTML=lib.length?lib.map(s=>`<div class="lib"><button class="o" data-id="${s.id}"><span></span><small>${s.date} · ${fmt(s.dur)} · ${s.chords.length} hợp âm · ${s.notes.length} nốt</small></button><button data-del="${s.id}" aria-label="Xoá bài">Xoá</button></div>`).join(''):'<p class="msg">Chưa có bài nào.</p>';
+function renderLib(){const lib=libLoad();$('#trLib').innerHTML=lib.length?lib.map(s=>`<div class="lib"><button class="o" data-id="${s.id}"><span></span><small>${s.date} · ${fmt(s.dur)} · ${s.chords.length} hợp âm · ${s.notes.length} nốt${s.lyrics&&s.lyrics.length?' · có lời':''}</small></button><button data-del="${s.id}" aria-label="Xoá bài">Xoá</button></div>`).join(''):'<p class="msg">Chưa có bài nào.</p>';
  $('#trLib').querySelectorAll('.o span').forEach((el,i)=>el.textContent=lib[i].name)}
 $('#trLib').addEventListener('click',e=>{const o=e.target.closest('[data-id]'),d=e.target.closest('[data-del]');
  if(d){store.set('gz-sheets',libLoad().filter(x=>x.id!==+d.dataset.del));renderLib();return}
- if(o){trSheet=libLoad().find(x=>x.id===+o.dataset.id);if(!trSheet)return;const v=$('#trVid');v.removeAttribute('src');v.load();
+ if(o){trSheet=libLoad().find(x=>x.id===+o.dataset.id);if(!trSheet)return;trSheet.capo=trSheet.capo||0;trSheet.lyrics=trSheet.lyrics||[];trEdit=false;const v=$('#trVid');v.removeAttribute('src');v.load();
   $('#trRepickL').classList.remove('hide');$('#trOut').classList.remove('hide');renderSheet();follow();$('#trOut').scrollIntoView({behavior:'smooth'})}});
 $('#trCopy').onclick=async()=>{const t=sheetText(trSheet);try{await navigator.clipboard.writeText(t);$('#trCopy').textContent='Đã sao chép'}catch(e){$('#trText').closest('details').open=true;const r=document.createRange();r.selectNodeContents($('#trText'));const s=getSelection();s.removeAllRanges();s.addRange(r);$('#trCopy').textContent='Đã bôi đen, hãy bấm Sao chép'}
  setTimeout(()=>$('#trCopy').textContent='Sao chép văn bản',2000)};
 $('#trPractice').onclick=()=>{const items=[...trSheet.chords.filter(c=>CHORDS.some(x=>x.n===c.n)).map(c=>({t:c.t,st:{k:'c',c:c.n}})),...trSheet.notes.filter(n=>n.s).map(n=>({t:n.t,st:{k:'n',s:n.s,f:n.f}}))].sort((a,b)=>a.t-b.t).slice(0,40);
  if(!items.length){$('#trInfo').textContent='Bài này chưa có hợp âm hay nốt nào luyện được.';return}
- $('#trVid').pause();const el=$('#trChal');el.className='chal';el.innerHTML=`<h3>Luyện “${trSheet.name.replace(/[<>&"]/g,'')}” với micro</h3><p class="msg" style="color:#E5D6C3">Đánh lần lượt ${items.length} hợp âm và nốt đầu tiên của bài.</p>`;
+ $('#trVid').pause();const el=$('#trChal');el.className='chal';el.innerHTML=`<h3>Luyện “${esc(trSheet.name)}” với micro</h3><p class="msg" style="color:#E5D6C3">Đánh lần lượt ${items.length} hợp âm và nốt đầu tiên của bài (theo cao độ thật, không tính capo).</p>`;
  const box=document.createElement('div');el.appendChild(box);makeChallenge(box,items.map(i=>i.st));el.scrollIntoView({behavior:'smooth'})};
 renderLib();
+
 
 /* ---------- rhythms ---------- */
 // per = slots per beat; s = slots; g: quat (strum) | rai (fingerpick)
