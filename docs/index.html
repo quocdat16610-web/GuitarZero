@@ -150,6 +150,33 @@ nav a{font-size:12px!important}
 .body pre{background:var(--wood);color:var(--pearl);border-radius:12px;padding:12px;font-size:14px;overflow-x:auto}
 
 .reading{background:color-mix(in srgb,var(--brass) 25%,transparent);border-radius:8px;box-shadow:0 0 0 4px color-mix(in srgb,var(--brass) 25%,transparent)}
+nav{grid-template-columns:repeat(6,1fr)!important}
+nav a{font-size:11px!important}
+.follow{position:sticky;top:0;z-index:3;background:var(--wood);border-radius:0 0 20px 20px;padding:10px;margin:0 -14px 12px;color:var(--pearl)}
+.follow video{width:100%;max-height:26vh;border-radius:12px;background:#000;display:block}
+.now{display:flex;align-items:center;gap:12px;padding:8px 4px}
+.now>div:first-child{flex:1}
+.now small{display:block;color:#D8C7B2;font-size:13px}
+.now b{font-size:36px;line-height:1;color:#fff}
+.now span{display:block;color:#E5D6C3;font-size:15px}
+.now .chd{width:70px;flex:none}
+#trOut .card,#trChal{scroll-margin-top:52vh}
+.seg.dk{border-color:#6D4A34}.seg.dk button{background:#4A2F21;color:var(--pearl)}.seg.dk .on{background:var(--brass);color:#24170F}
+.sheet-row{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.cc{border:1px solid var(--line2);background:var(--bg);border-radius:12px;padding:6px 10px;min-width:64px;text-align:left;min-height:52px}
+.cc b{display:block;font-size:20px;line-height:1.1}.cc small{color:var(--soft);font-size:12px;font-variant-numeric:tabular-nums}
+.cc.on{background:var(--brass);border-color:var(--brass);color:#24170F}.cc.on small{color:#24170F}
+.tabblk{margin:10px 0}.tabblk>small{color:var(--soft);font-size:13px}
+.tabg{display:flex;overflow-x:auto;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:15px;background:var(--wood);color:var(--pearl);border-radius:12px;padding:8px 6px}
+.tcol{display:flex;flex-direction:column;flex:none;cursor:pointer;border-radius:6px}
+.tcol span{height:22px;line-height:22px;text-align:center;min-width:24px;padding:0 2px;background:linear-gradient(#D9C9A566,#D9C9A566) center/100% 1px no-repeat}
+.tcol span.n{background:none;color:#fff;font-weight:700}
+.tcol.lab span{background:none;color:#D8C7B2;min-width:16px}
+.tcol.on{background:var(--brass)}.tcol.on span{color:#24170F;background:none}
+pre.txt{white-space:pre;overflow-x:auto;font-size:13px;background:var(--bg);padding:10px;border-radius:10px}
+.lib{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line2)}
+.lib button.o{flex:1;text-align:left}.lib small{display:block;color:var(--soft);font-weight:400}
+
 .hide{display:none!important}
 @media (prefers-reduced-motion:reduce){.needle i{transition:none}}
 </style>
@@ -192,6 +219,35 @@ nav a{font-size:12px!important}
 </div>
 <div id="scChal"></div>
 <div class="card"><h3>Tập solo trên nền blues</h3><p>Mở tab <b>Điệu</b>, chọn “Blues shuffle (quạt)” với vòng “Blues 12 ô · giọng La” và bấm Phát. Quay lại đây, chọn gam Blues giọng A, rồi đánh tự do các nốt trong thế 1. Bắt đầu và kết thúc câu nhạc ở nốt gốc (màu cam) sẽ nghe “đúng” nhất.</p></div>
+</section>
+
+<section class="view" id="v-chep">
+<h2>Chép bài từ video</h2>
+<p class="sub">Gửi một video hướng dẫn hoặc bản ghi tiếng đàn. App nghe và chép ra bản hợp âm, tab cho phần nốt đơn, rồi phát video kèm để bạn nhìn và đánh theo.</p>
+<div class="card" id="trPick">
+ <div class="row">
+  <label class="btn primary" for="trFile">Chọn video hoặc file nhạc</label><input id="trFile" type="file" accept="video/*,audio/*" class="hide">
+  <label class="btn" for="trCap">Quay hoặc ghi âm mới</label><input id="trCap" type="file" accept="video/*,audio/*" capture class="hide">
+ </div>
+ <div class="row" style="margin-top:10px"><span class="msg">Chép:</span>
+  <div class="seg" id="trMode"><button data-v="both" class="on">Cả hai</button><button data-v="chord">Hợp âm</button><button data-v="note">Tab nốt</button></div></div>
+ <p class="msg" id="trMsg">Nên dùng video chỉ có tiếng đàn, rõ, ít tiếng nói. App chép tốt hợp âm trưởng, thứ, 7 và giai điệu một nốt; đoạn rải nhiều nốt cùng lúc sẽ được chép thành hợp âm.</p>
+ <div class="meter hide" id="trBar"><i></i></div>
+</div>
+<div id="trOut" class="hide">
+ <div class="follow">
+  <video id="trVid" controls playsinline preload="metadata"></video>
+  <div class="now"><div><small>Đang chơi</small><b id="fNow">–</b><span id="fNext"></span></div><div id="fDiag" class="chd"></div></div>
+  <div class="row" style="gap:6px"><span class="msg" style="color:#D8C7B2">Tốc độ</span><div class="seg dk" id="trRate"><button data-v=".5">0.5×</button><button data-v=".75">0.75×</button><button data-v="1" class="on">1×</button></div>
+  <label class="btn hide" for="trRepick" id="trRepickL">Chọn lại video để phát kèm</label><input id="trRepick" type="file" accept="video/*,audio/*" class="hide"></div>
+ </div>
+ <div class="card"><div class="row" style="justify-content:space-between"><h3 id="trTitle">Bản chép</h3>
+  <div class="row" style="gap:6px"><button id="trCopy">Sao chép văn bản</button><button id="trPractice">Luyện với micro</button></div></div>
+  <p class="msg" id="trInfo"></p><div id="trSheet"></div></div>
+ <div id="trChal"></div>
+ <details class="card"><summary><b>Bản văn bản</b> (để dán vào ghi chú hoặc gửi bạn bè)</summary><pre id="trText" class="txt"></pre></details>
+</div>
+<div class="card"><h3>Bài đã chép</h3><div id="trLib"><p class="msg">Chưa có bài nào.</p></div></div>
 </section>
 
 <section class="view" id="v-nghe">
@@ -268,6 +324,7 @@ nav a{font-size:12px!important}
 <a href="#hoc" data-v="hoc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h6a4 4 0 0 0 0-8h-4a4 4 0 0 1 0-8h6"/></svg>Lộ trình</a>
 <a href="#hop-am" data-v="hop-am"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 3v18M13 3v18M5 9h14M5 15h14"/></svg>Hợp âm</a>
 <a href="#gam" data-v="gam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 20l4-6 4 3 4-8 6 4"/><circle cx="7" cy="14" r="1.5"/><circle cx="15" cy="9" r="1.5"/></svg>Gam</a>
+<a href="#chep" data-v="chep"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="13" height="14" rx="2"/><path d="M16 10l5-3v10l-5-3M7 10h5M7 14h3"/></svg>Chép bài</a>
 <a href="#nghe" data-v="nghe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg>Nghe</a>
 <a href="#nhip" data-v="nhip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 21h8L13 3h-2zM12 14l6-8"/></svg>Điệu</a>
 </nav>
@@ -775,6 +832,108 @@ $('#scTest').onclick=()=>{const sc=SCALES[scI],el=$('#scChal');el.className='cha
  makeChallenge(box,scaleBox(sc,scRoot).map(b=>({k:'n',s:b.s,f:b.f})));el.scrollIntoView({behavior:'smooth'})};
 renderScale();
 
+/* ---------- transcribe: video / audio -> chord chart + tab ---------- */
+let trMode='both',trSheet=null,trRaf=0;
+const TR_HOP=.06,TR_MAX=360;
+async function transcribe(file,mode,onProg){
+ const a=ac(),audio=await a.decodeAudioData(await file.arrayBuffer()),sr=audio.sampleRate,len=Math.min(audio.length,sr*TR_MAX),x=new Float32Array(len);
+ for(let ch=0;ch<audio.numberOfChannels;ch++){const d=audio.getChannelData(ch);for(let i=0;i<len;i++)x[i]+=d[i]/audio.numberOfChannels}
+ let peak=0;for(let i=0;i<len;i+=7)peak=Math.max(peak,Math.abs(x[i]));const g=peak>0&&peak<.5?.5/peak:1;if(g!==1)for(let i=0;i<len;i++)x[i]*=g;
+ const hop=Math.floor(sr*TR_HOP),W=8192,F=[];let em=null;
+ for(let s=0,n=0;s+W<=len;s+=hop,n++){const fr=x.subarray(s,s+W);let rms=0;for(let i=4096;i<W;i++)rms+=fr[i]*fr[i];rms=Math.sqrt(rms/4096);
+  const raw=rms>.01?detectPitch(fr.subarray(4096),sr):null,c=rms>.012?chroma(fr,sr):null,one=isSingle(c,raw);
+  if(c&&!one)em=em?em.map((v,i)=>v*.6+c[i]*.4):c;else em=null;const m=em?matchChord(em):null;
+  F.push({t:(s+W-2048)/sr,rms,note:raw&&raw.clar>.85&&(one||raw.clar>.95)?Math.round(69+12*Math.log2(raw.f/440)):null,ch:m&&m.sc>.72?m.name:''});
+  if(n%30===0){onProg(s/len);await new Promise(r=>setTimeout(r))}}
+ // chords: majority filter then runs
+ let chords=[];
+ if(mode!=='note'){const lab=F.map((f,i)=>{const cnt={};for(let k=Math.max(0,i-4);k<=Math.min(F.length-1,i+4);k++)cnt[F[k].ch]=(cnt[F[k].ch]||0)+1;
+   return Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0][0]});
+  lab.forEach((l,i)=>{const t=F[i].t,last=chords[chords.length-1];if(last&&last.n===l)last.e=t+TR_HOP;else chords.push({n:l,t,e:t+TR_HOP})});
+  chords=chords.filter(c=>c.n&&c.e-c.t>=.7);const m=[];chords.forEach(c=>{const l=m[m.length-1];if(l&&l.n===c.n&&c.t-l.e<1)l.e=c.e;else m.push(c)});chords=m}
+ // single notes: onset on pitch change or re-attack
+ let notes=[];
+ if(mode!=='chord'){let cur=null,miss=0;
+  F.forEach((f,i)=>{const prev=F[i-1];const attack=prev&&f.rms>prev.rms*1.6&&f.rms>.03;
+   if(f.note!=null&&f.note>=40&&f.note<=88){if(cur&&cur.m===f.note&&!attack){cur.e=f.t+TR_HOP;miss=0}else{if(cur)notes.push(cur);cur={m:f.note,t:f.t,e:f.t+TR_HOP};miss=0}}
+   else if(cur&&++miss>=2){notes.push(cur);cur=null}});
+  if(cur)notes.push(cur);notes=notes.filter(n=>n.e-n.t>=.11);
+  if(mode==='both')notes=notes.filter(n=>!chords.some(c=>n.t>=c.t-.1&&n.t<c.e));
+  fretNotes(notes)}
+ return{chords,notes,dur:len/sr}}
+// pick string/fret for each note: Viterbi that keeps the hand in one place and prefers low frets
+function fretNotes(notes){
+ const cand=m=>OPEN.map(o=>({s:o.s,f:m-o.m})).filter(c=>c.f>=0&&c.f<=15);
+ const cost=(a,b)=>{const move=b.f===0||a.f===0?.5:Math.abs(b.f-a.f);return move+.12*b.f+(b.f>12?2:0)};
+ let prev=null;
+ notes.forEach((n,i)=>{const cs=cand(n.m);if(!cs.length){n.s=null;return}
+  const gap=i&&n.t-notes[i-1].e>1.5;
+  n._c=cs.map(c=>{if(!prev||gap)return{...c,tot:.12*c.f,back:-1};let best=null;prev.forEach((p,k)=>{const v=p.tot+cost(p,c);if(!best||v<best.tot)best={...c,tot:v,back:k}});return best});prev=n._c});
+ let k=-1;for(let i=notes.length-1;i>=0;i--){const n=notes[i];if(!n._c)continue;const c=k<0?n._c.reduce((a,b)=>b.tot<a.tot?b:a):n._c[k];n.s=c.s;n.f=c.f;k=c.back;
+  const gap=i&&n.t-notes[i-1].e>1.5;if(gap)k=-1;delete n._c}}
+// blocks in time order: runs of chords, and tab phrases
+function sheetBlocks(sh){const items=[...sh.chords.map(c=>({k:'c',...c})),...sh.notes.filter(n=>n.s).map(n=>({k:'n',...n}))].sort((a,b)=>a.t-b.t);
+ const out=[];items.forEach(it=>{const l=out[out.length-1];
+  if(it.k==='c'){if(l&&l.k==='c'&&l.items.length<8)l.items.push(it);else out.push({k:'c',items:[it]})}
+  else{const lastN=l&&l.k==='n'&&l.items[l.items.length-1];if(lastN&&it.t-lastN.e<1.5&&l.items.length<16)l.items.push(it);else out.push({k:'n',items:[it]})}});
+ return out}
+const ROWS=['e','B','G','D','A','E'];
+function sheetText(sh){let o=`${sh.name}\nChép bằng Guitar Zero · dài ${fmt(sh.dur)}\n\n`;
+ sheetBlocks(sh).forEach(b=>{if(b.k==='c')o+=b.items.map(c=>`[${fmt(c.t)}] ${c.n}`).join('   ')+'\n\n';
+  else{o+=`Tab ${fmt(b.items[0].t)}\n`;ROWS.forEach((r,ri)=>{o+=r+'|-'+b.items.map(n=>{const v=n.s===ri+1?String(n.f):'';return(v||'-').padEnd(2,'-')+'-'}).join('')+'|\n'});o+='\n'}});
+ return o}
+function renderSheet(){const sh=trSheet;$('#trTitle').textContent=sh.name;
+ $('#trInfo').textContent=`${fmt(sh.dur)} · ${sh.chords.length} hợp âm · ${sh.notes.filter(n=>n.s).length} nốt. Chạm vào hợp âm hoặc nốt để tua video tới đó.`;
+ const bl=sheetBlocks(sh);
+ $('#trSheet').innerHTML=bl.length?bl.map(b=>b.k==='c'?`<div class="sheet-row">${b.items.map(c=>`<button class="cc" data-t="${c.t}" data-e="${c.e}"><small>${fmt(c.t)}</small><b>${c.n}</b></button>`).join('')}</div>`
+  :`<div class="tabblk"><small>Tab · ${fmt(b.items[0].t)}</small><div class="tabg"><div class="tcol lab">${ROWS.map(r=>`<span>${r}</span>`).join('')}</div>${b.items.map(n=>`<div class="tcol" data-t="${n.t}" data-e="${n.e}">${ROWS.map((r,ri)=>n.s===ri+1?`<span class="n">${n.f}</span>`:'<span></span>').join('')}</div>`).join('')}</div></div>`).join('')
+  :'<p class="msg">Không chép được nốt hay hợp âm nào. Thử video có tiếng đàn to, rõ hơn, hoặc đổi chế độ chép.</p>';
+ $('#trText').textContent=sheetText(sh);$('#trChal').innerHTML='';$('#trChal').className='';
+}
+function follow(){const v=$('#trVid'),t=v.currentTime,sh=trSheet;if(!sh)return;
+ document.querySelectorAll('#trSheet [data-t]').forEach(el=>{const on=t>=+el.dataset.t&&t<+el.dataset.e+.15;if(on!==el.classList.contains('on')){el.classList.toggle('on',on);if(on&&!v.paused)el.scrollIntoView({block:'nearest',inline:'center',behavior:'smooth'})}});
+ const ci=sh.chords.findIndex(c=>t>=c.t&&t<c.e+.15),ni=sh.notes.findIndex(n=>n.s&&t>=n.t&&t<n.e+.15);
+ let now='–',nx='',dgm='';
+ if(ni>=0){const n=sh.notes[ni];now=NAMES[n.m%12];nx=`Dây ${n.s} · phím ${n.f}`}
+ else if(ci>=0){const c=sh.chords[ci];now=c.n;const cc=CHORDS.find(x=>x.n===c.n);if(cc)dgm=diagram(cc,true);const nc=sh.chords[ci+1];nx=nc?`Tiếp theo: ${nc.n} (sau ${Math.max(0,nc.t-t).toFixed(1)} giây)`:''}
+ else{const nc=sh.chords.find(c=>c.t>t),nn=sh.notes.find(n=>n.s&&n.t>t);const up=[nc,nn].filter(Boolean).sort((a,b)=>a.t-b.t)[0];
+  if(up)nx=`Sắp tới: ${up.n||NAMES[up.m%12]} (sau ${(up.t-t).toFixed(1)} giây)`}
+ $('#fNow').textContent=now;$('#fNext').textContent=nx;if($('#fDiag').dataset.k!==now){$('#fDiag').innerHTML=dgm;$('#fDiag').dataset.k=now}}
+function followLoop(){follow();trRaf=$('#trVid').paused?0:requestAnimationFrame(followLoop)}
+$('#trVid').addEventListener('play',()=>{if(!trRaf)followLoop()});$('#trVid').addEventListener('seeked',follow);$('#trVid').addEventListener('timeupdate',()=>{if(!trRaf)follow()});
+$('#trSheet').addEventListener('click',e=>{const el=e.target.closest('[data-t]');if(!el)return;const v=$('#trVid');if(v.src){v.currentTime=+el.dataset.t;follow()}
+ const cc=el.classList.contains('cc')?CHORDS.find(x=>x.n===el.querySelector('b').textContent):null;if(v.paused){if(cc)strum(cc);else if(!cc&&el.classList.contains('tcol')){const n=trSheet.notes.find(n=>n.t===+el.dataset.t);if(n)pluck(mf(n.m))}}});
+$('#trRate').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('#trVid').playbackRate=+b.dataset.v;$('#trRate').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))});
+$('#trMode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;trMode=b.dataset.v;$('#trMode').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))});
+function setVideo(file){const v=$('#trVid');if(v.dataset.url)URL.revokeObjectURL(v.dataset.url);const u=URL.createObjectURL(file);v.dataset.url=u;v.src=u;v.playbackRate=+$('#trRate .on').dataset.v;$('#trRepickL').classList.add('hide')}
+async function onTrFile(e){const file=e.target.files[0];e.target.value='';if(!file)return;
+ if(file.size>400e6){$('#trMsg').textContent='File lớn quá (hơn 400 MB). Hãy cắt ngắn video rồi gửi lại.';return}
+ $('#trBar').classList.remove('hide');$('#trMsg').textContent='Đang tách tiếng và nghe…';const bar=$('#trBar i');
+ try{const r=await transcribe(file,trMode,p=>{bar.style.width=Math.round(p*100)+'%';$('#trMsg').textContent=`Đang chép bài… ${Math.round(p*100)}%`});
+  trSheet={id:Date.now(),name:file.name.replace(/\.[^.]+$/,'')||'Bài mới',date:new Date().toLocaleDateString('vi-VN'),...r};
+  $('#trMsg').textContent=r.dur>=TR_MAX-1?`Đã chép ${TR_MAX/60} phút đầu của video.`:'Chép xong!';
+  $('#trOut').classList.remove('hide');setVideo(file);renderSheet();saveSheet(trSheet);follow();$('#trOut').scrollIntoView({behavior:'smooth'})}
+ catch(err){$('#trMsg').textContent='Không đọc được tiếng của file này. Thử video mp4 hoặc file mp3, m4a, wav.'}
+ $('#trBar').classList.add('hide');bar.style.width='0'}
+$('#trFile').onchange=onTrFile;$('#trCap').onchange=onTrFile;
+$('#trRepick').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)setVideo(f)};
+// library
+function libLoad(){return store.get('gz-sheets',[])}
+function saveSheet(sh){const lib=libLoad().filter(x=>x.id!==sh.id);lib.unshift(sh);store.set('gz-sheets',lib.slice(0,30));renderLib()}
+function renderLib(){const lib=libLoad();$('#trLib').innerHTML=lib.length?lib.map(s=>`<div class="lib"><button class="o" data-id="${s.id}"><span></span><small>${s.date} · ${fmt(s.dur)} · ${s.chords.length} hợp âm · ${s.notes.length} nốt</small></button><button data-del="${s.id}" aria-label="Xoá bài">Xoá</button></div>`).join(''):'<p class="msg">Chưa có bài nào.</p>';
+ $('#trLib').querySelectorAll('.o span').forEach((el,i)=>el.textContent=lib[i].name)}
+$('#trLib').addEventListener('click',e=>{const o=e.target.closest('[data-id]'),d=e.target.closest('[data-del]');
+ if(d){store.set('gz-sheets',libLoad().filter(x=>x.id!==+d.dataset.del));renderLib();return}
+ if(o){trSheet=libLoad().find(x=>x.id===+o.dataset.id);if(!trSheet)return;const v=$('#trVid');v.removeAttribute('src');v.load();
+  $('#trRepickL').classList.remove('hide');$('#trOut').classList.remove('hide');renderSheet();follow();$('#trOut').scrollIntoView({behavior:'smooth'})}});
+$('#trCopy').onclick=async()=>{const t=sheetText(trSheet);try{await navigator.clipboard.writeText(t);$('#trCopy').textContent='Đã sao chép'}catch(e){$('#trText').closest('details').open=true;const r=document.createRange();r.selectNodeContents($('#trText'));const s=getSelection();s.removeAllRanges();s.addRange(r);$('#trCopy').textContent='Đã bôi đen, hãy bấm Sao chép'}
+ setTimeout(()=>$('#trCopy').textContent='Sao chép văn bản',2000)};
+$('#trPractice').onclick=()=>{const items=[...trSheet.chords.filter(c=>CHORDS.some(x=>x.n===c.n)).map(c=>({t:c.t,st:{k:'c',c:c.n}})),...trSheet.notes.filter(n=>n.s).map(n=>({t:n.t,st:{k:'n',s:n.s,f:n.f}}))].sort((a,b)=>a.t-b.t).slice(0,40);
+ if(!items.length){$('#trInfo').textContent='Bài này chưa có hợp âm hay nốt nào luyện được.';return}
+ $('#trVid').pause();const el=$('#trChal');el.className='chal';el.innerHTML=`<h3>Luyện “${trSheet.name.replace(/[<>&"]/g,'')}” với micro</h3><p class="msg" style="color:#E5D6C3">Đánh lần lượt ${items.length} hợp âm và nốt đầu tiên của bài.</p>`;
+ const box=document.createElement('div');el.appendChild(box);makeChallenge(box,items.map(i=>i.st));el.scrollIntoView({behavior:'smooth'})};
+renderLib();
+
 /* ---------- rhythms ---------- */
 // per = slots per beat; s = slots; g: quat (strum) | rai (fingerpick)
 const PATS=[
@@ -842,7 +1001,7 @@ $('#metroBtn').onclick=()=>{if(playing){stopMetro();return}
 pickPat(PATS[0]);
 
 /* ---------- routing ---------- */
-const VIEWS=['hoc','hop-am','gam','nghe','nhip'];
+const VIEWS=['hoc','hop-am','gam','chep','nghe','nhip'];
 function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'hoc';
  VIEWS.forEach(x=>$('#v-'+x).classList.toggle('on',x===v));document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v))}
 addEventListener('hashchange',route);route();

@@ -6,6 +6,7 @@ App học guitar từ số 0 bằng tiếng Việt.
 - **Giọng giảng**: bấm “Nghe giảng bài” để app đọc bài cho bạn.
 - **Hợp âm**: 18 thế bấm, chạm để nghe.
 - **Gam**: ngũ cung, blues, trưởng, thứ ở mọi giọng.
+- **Chép bài**: gửi video hoặc file nhạc, app chép ra bản hợp âm và tab, phát video kèm để nhìn và đánh theo (có phát chậm 0.5×, 0.75×).
 - **Nghe**: lên dây, nhận nốt và hợp âm.
 - **Điệu**: 22 điệu quạt và rải có đàn mẫu.
 
