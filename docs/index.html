@@ -2,6 +2,13 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
+<script>
+var GZ_VER=2026120501;
+// auto-update: a newer copy of this page downloaded from GitHub runs instead of the bundled one
+(function(){try{var o=JSON.parse(localStorage.getItem('gz-code')||'null');if(!o||!(o.v>GZ_VER))return;
+ var n=+localStorage.getItem('gz-try')||0;if(n>=3){localStorage.setItem('gz-bad',o.v);localStorage.removeItem('gz-code');localStorage.setItem('gz-try','0');return}// it kept failing: back to the bundled copy
+ localStorage.setItem('gz-try',n+1);var h=o.html,i=h.indexOf('<meta charset="utf-8">');document.write((i>=0?h.slice(i+22):h)+'<plaintext style="display:none">')}catch(e){}})();
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#2B1A12">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -189,6 +196,11 @@ pre.txt{white-space:pre;overflow-x:auto;font-size:13px;background:var(--bg);padd
 .flyr{margin:0 4px 6px;color:#fff;font-size:17px;min-height:1.3em}
 #lyrIn{width:100%;font:inherit;font-size:16px;border-radius:12px;padding:10px;border:1px solid var(--line2);margin:8px 0;box-sizing:border-box}
 .tapbig{display:block;width:100%;min-height:110px;font-size:18px;margin:10px 0 6px;background:var(--brass);color:#24170F;border-radius:16px}
+.body h3.dh{margin:18px 0 6px;font-size:17px;color:var(--brass);border-top:1px solid var(--line2);padding-top:12px}
+.body ol{padding-left:22px}.body ol li{margin:4px 0}
+.ex{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.ex button{min-height:40px;font-size:14px;border-radius:999px;padding:6px 14px}
+.upd{position:fixed;left:10px;right:10px;bottom:84px;z-index:20;background:var(--wood);color:var(--pearl);border-radius:16px;padding:12px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 6px 24px #0006}
+.upd span{flex:1}
 .hide{display:none!important}
 @media (prefers-reduced-motion:reduce){.needle i{transition:none}}
 </style>
@@ -200,10 +212,11 @@ pre.txt{white-space:pre;overflow-x:auto;font-size:13px;background:var(--bg);padd
 <section class="view" id="v-hoc">
 <div id="mapView">
 <h2>Lộ trình từ số 0</h2>
-<p class="sub">18 bài chia làm 5 chặng. Mỗi bài có câu hỏi và một thử thách đánh đàn: app nghe bạn đánh, đúng nốt nào sáng xanh nốt đó.</p>
+<p class="sub"><span id="lcount"></span> bài chia làm 5 chặng, mỗi bài giảng kỹ từng bước, có nút nghe ví dụ. Mỗi bài có câu hỏi và một thử thách đánh đàn: app nghe bạn đánh, đúng nốt nào sáng xanh nốt đó.</p>
 <div class="prog"><i id="progbar"></i></div>
 <button class="primary" id="contBtn" style="width:100%;margin-bottom:8px"></button>
 <div id="map"></div>
+<p class="msg" id="verLine" style="margin-top:18px"></p>
 <div class="card"><h3>Lịch tập 30 phút mỗi ngày</h3><p>5 phút khởi động ngón 1-2-3-4 · 10 phút bài đang học · 10 phút điệu quạt với vòng hợp âm · 5 phút đệm hoặc solo một bài bạn thích. Đều đặn quan trọng hơn tập dài.</p></div>
 </div>
 <div id="lesson" class="hide"></div>
@@ -472,7 +485,7 @@ async function ttsPlay(els,note){
 const KEYS=NAMES.map(n=>`<div class="${n.length>1?'s':''}">${n}</div>`).join('');
 const dg=n=>`<span class="chd" style="display:inline-block;width:110px;margin-right:8px">${diagram(CHORDS.find(c=>c.n===n))}</span>`;
 const N=(s,f)=>({k:'n',s,f}),U=s=>({k:'u',s}),C=c=>({k:'c',c});
-const STAGES=[['Chặng 1 · Nhạc lý nền tảng',0],['Chặng 2 · Gam và hợp âm mở',5],['Chặng 3 · Nhịp và đệm hát',11],['Chặng 4 · Hợp âm chặn',13],['Chặng 5 · Solo ngũ cung và blues',14]];
+const STAGES=[['Chặng 1 · Làm quen đàn và nhạc lý','posture'],['Chặng 2 · Gam và hợp âm mở','major'],['Chặng 3 · Nhịp, tay phải và đệm hát','rhythm'],['Chặng 4 · Hợp âm chặn','barre'],['Chặng 5 · Solo ngũ cung và blues','pent']];
 const L=[
 {id:'notes',t:'Nốt nhạc là gì',d:'7 nốt và tên chữ cái',b:`<p>Âm nhạc phương Tây dùng 7 nốt cơ bản. Ở Việt Nam ta gọi theo tên Đô Rê Mi, còn trên hợp âm và tab người ta viết bằng chữ cái:</p>
 <p class="eg">Đô = C · Rê = D · Mi = E · Fa = F · Sol = G · La = A · Si = B</p>
@@ -578,15 +591,221 @@ ct:'Đánh câu lick: A, G, E, Eb, D, C, A.',cs:[N(1,5),N(2,8),N(2,5),N(3,8),N(3
 <ul><li>Cùng thế 1 ở phím 5, nhưng bắt đầu và kết thúc câu nhạc ở <b>C</b> thì nghe vui, ở <b>A</b> thì nghe buồn.</li><li>Giọng thứ tương ứng = lùi 3 nửa cung: C → Am, G → Em, D → Bm.</li><li>Ngũ cung trưởng hợp country, pop, bài giọng trưởng.</li></ul>`,
 q:[['Ngũ cung Đô trưởng dùng chung nốt với?',['Ngũ cung La thứ','Ngũ cung Mi thứ','Blues Sol'],0],['Giọng thứ tương ứng của G là?',['Em','Am','Bm'],0]],
 ct:'Đánh ngũ cung Đô trưởng từ C: C, D, E, G, A, C (thế phím 5).',cs:[N(6,8),N(5,5),N(5,7),N(4,5),N(4,7),N(3,5)]}];
+/* ---------- detailed teaching for each lesson ---------- */
+// ex(): a row of listen buttons. spec: 'c:Am' chord, 'n:6.0 5.0 ...' notes (string.fret), 'p:X,,X,L,,L,X,L|Am' strum pattern on a chord
+const ex=(...b)=>`<div class="ex">${b.map(([t,s])=>`<button data-pl="${s}">▶ ${t}</button>`).join('')}</div>`;
+const H=t=>`<h3 class="dh">${t}</h3>`;
+const XD={
+posture:`${H('Vì sao tư thế quan trọng')}
+<p>Người mới hay đau cổ tay, mỏi vai và bấm không kêu, phần lớn là do ngồi và cầm đàn sai chứ không phải do ngón tay yếu. Ngồi đúng ngay từ đầu thì tay trái bấm nhẹ hơn, tay phải vung đều hơn, và bạn tập được lâu mà không đau.</p>
+${H('Làm từng bước')}
+<ol><li><b>Ngồi</b> trên ghế không có tay vịn, lưng thẳng, hai bàn chân chạm đất.</li>
+<li><b>Đặt đàn</b>: chỗ eo của thân đàn tựa lên đùi phải. Mặt đàn gần như thẳng đứng, đừng ngửa mặt đàn lên để nhìn, vì cổ tay trái sẽ bị gập.</li>
+<li><b>Tay phải</b>: cẳng tay đặt lên cạnh trên của thân đàn, chỗ khuỷu tay, sao cho bàn tay rơi tự nhiên ngay trên lỗ thoát âm.</li>
+<li><b>Tay trái</b>: ngón cái đặt sau cần đàn, khoảng giữa cần, ngang với ngón giữa. Lòng bàn tay không áp sát cần, chừa một khoảng như đang cầm quả trứng.</li>
+<li><b>Ngón bấm</b>: dùng đầu ngón, bấm sát phím sắt phía thân đàn (không phải giữa ô phím). Bấm sát phím sắt thì cần ít lực hơn và không bị rè.</li>
+<li><b>Cầm pick</b> (miếng gảy): đặt pick lên đốt cuối ngón trỏ, ngón cái đè lên, chỉ để ló ra 2–3 mm đầu nhọn. Cầm chắc nhưng không bóp chặt.</li></ol>
+${H('Lỗi hay gặp và cách sửa')}
+<ul><li><b>Dây bị rè</b>: ngón bấm xa phím sắt hoặc chưa đủ lực. Dịch ngón sát phím sắt hơn trước khi bấm mạnh hơn.</li>
+<li><b>Dây bị tắc tiếng</b>: một ngón khác chạm vào dây đó. Dựng ngón cong hơn, bấm bằng đầu ngón.</li>
+<li><b>Đau đầu ngón</b>: bình thường trong 2–3 tuần đầu, ngón sẽ chai dần. Tập ít mà đều, mỗi lần 15–20 phút, đau thì nghỉ.</li>
+<li><b>Mỏi vai, cổ tay</b>: hạ vai xuống, đừng nhún vai. Cổ tay trái không gập quá.</li></ul>
+${H('Kế hoạch tập')}
+<p>Mỗi ngày 5 phút: ngồi đúng tư thế, gảy lần lượt từng dây buông bằng pick, nghe xem mỗi dây kêu rõ và đều tiếng chưa.</p>
+${ex(['Nghe 6 dây buông','n:6.0 5.0 4.0 3.0 2.0 1.0'])}`,
+notes:`${H('Hiểu kỹ hơn')}
+<p>Tên Đô Rê Mi là cách đọc, còn C D E là cách viết. Bản hợp âm, tab, app học đàn trên thế giới đều dùng chữ cái, nên bạn cần quen chữ cái càng sớm càng tốt. Mẹo: bắt đầu từ <b>La = A</b> (chữ đầu bảng chữ cái), rồi đếm tiếp: Si = B, Đô = C, Rê = D, Mi = E, Fa = F, Sol = G.</p>
+<p><b>Quãng tám</b>: khi một nốt cao gấp đôi tần số của nốt khác, tai ta nghe chúng như “cùng một nốt”. Vì vậy hết 7 nốt thì tên lặp lại. Trên đàn, nam hát và nữ hát cùng một bài thường cách nhau đúng một quãng tám.</p>
+${ex(['Đô Rê Mi Fa Sol La Si Đô','n:5.3 4.0 4.2 4.3 3.0 3.2 2.0 2.1'],['Hai nốt La cách quãng tám','n:5.0 3.2'])}
+${H('Lỗi hay gặp')}
+<ul><li>Nhầm <b>B</b> với Si thứ khác: ở một số nước (Đức) B lại là Si giáng. Trong app và hầu hết tài liệu, B = Si.</li>
+<li>Nghĩ rằng chữ “m” là một nốt. Chữ m (minor) chỉ nói hợp âm là hợp âm thứ: Am = La thứ.</li></ul>
+${H('Kế hoạch tập')}
+<p>Đọc thành tiếng 7 nốt theo cả hai cách, xuôi rồi ngược, đến khi nói được mà không cần nghĩ. Ví dụ: “C Đô, D Rê, E Mi…”, rồi “G Sol, F Fa, E Mi…”.</p>`,
+semi:`${H('Hiểu kỹ hơn')}
+<p>Trên đàn piano, phím trắng là 7 nốt tự nhiên, phím đen là các nốt thăng giáng. Giữa Mi–Fa và Si–Đô không có phím đen, nên hai cặp này chỉ cách nhau nửa cung. Mọi cặp nốt tự nhiên khác cách nhau một cung, và nốt thăng giáng nằm ở giữa.</p>
+<p>Trên đàn guitar thì đơn giản hơn: <b>mỗi phím là đúng nửa cung</b>. Muốn đi lên một cung thì nhảy 2 phím.</p>
+${ex(['Nửa cung: E → F','n:6.0 6.1'],['Một cung: F → G','n:6.1 6.3'],['12 nốt trên dây 5','n:5.0 5.1 5.2 5.3 5.4 5.5 5.6 5.7 5.8 5.9 5.10 5.11 5.12'])}
+${H('Làm từng bước: tự tìm nốt bất kỳ')}
+<ol><li>Chọn một dây, biết tên dây buông (ví dụ dây 5 là A).</li><li>Đếm nửa cung theo vòng: A, A#, B, C, C#, D, D#, E, F, F#, G, G#, A.</li><li>Mỗi bước là một phím. Ví dụ C trên dây 5: A → A# → B → C là 3 bước, vậy là phím 3.</li></ol>
+${H('Lỗi hay gặp')}
+<ul><li>Quên rằng không có E# hay B# trong cách đếm thường ngày: sau E là F, sau B là C.</li><li>Nghĩ C# và Db là hai nốt khác nhau. Chúng là cùng một phím, chỉ khác cách gọi tùy giọng.</li></ul>`,
+strings:`${H('Hiểu kỹ hơn')}
+<p>Dây 6 to nhất, kêu trầm nhất, nhưng lại nằm <b>trên cùng</b> khi bạn ôm đàn. Đây là điều người mới hay nhầm nhất, vì trong tab dây 6 lại nằm ở dòng <b>dưới cùng</b>.</p>
+<p>Các dây cạnh nhau cách nhau 5 nửa cung, trừ cặp dây 3 và dây 2 cách 4 nửa cung. Nhờ vậy bạn tự kiểm tra dây được: bấm phím 5 dây dưới phải kêu giống dây buông bên trên.</p>
+${ex(['Dây 6 phím 5 = dây 5 buông','n:6.5 5.0'],['Dây 3 phím 4 = dây 2 buông','n:3.4 2.0'],['Phím 12 = quãng tám','n:6.0 6.12'])}
+${H('Làm từng bước: nhớ nốt trên dây 6 và dây 5')}
+<ol><li>Học thuộc các nốt tự nhiên trên dây 6: E (0), F (1), G (3), A (5), B (7), C (8), D (10), E (12).</li><li>Dây 5: A (0), B (2), C (3), D (5), E (7), F (8), G (10), A (12).</li><li>Hai dây này đủ để sau này tìm gốc của mọi hợp âm chặn.</li></ol>
+${H('Kế hoạch tập')}<p>Mỗi ngày đọc to tên nốt khi bấm lần lượt phím 0, 1, 3, 5, 7, 8, 10, 12 trên dây 6, rồi làm tương tự với dây 5.</p>`,
+tune:`${H('Hiểu kỹ hơn')}
+<p><b>Cent</b> là đơn vị đo độ lệch nhỏ: 100 cent = nửa cung. Lệch dưới 5–10 cent thì tai hầu như không nghe ra. Dây mới thay sẽ giãn nên tuột liên tục trong vài ngày đầu, phải lên lại nhiều lần.</p>
+${H('Làm từng bước')}
+<ol><li>Mở tab <b>Nghe</b> hoặc phần thử thách bên dưới, bật micro.</li><li>Gảy dây 6 buông, để dây ngân, đọc tên nốt và kim.</li><li>Kim lệch trái (thấp): vặn khóa cho dây căng lên. Lệch phải (cao): vặn chùng xuống quá một chút rồi vặn căng lên lại.</li><li>Làm lần lượt 6 dây, sau đó kiểm tra lại từ đầu, vì lên dây này có thể làm các dây khác lệch nhẹ.</li></ol>
+${ex(['Nghe 6 dây chuẩn','n:6.0 5.0 4.0 3.0 2.0 1.0'])}
+${H('Lỗi hay gặp')}
+<ul><li>Vặn nhầm khóa của dây khác. Lần theo dây từ đầu cần lên tới khóa trước khi vặn.</li><li>App báo đúng tên nốt nhưng cao một quãng tám: bạn đã vặn quá căng, rất dễ đứt dây. Vặn chùng lại.</li><li>Gảy quá mạnh làm nốt cao lên lúc đầu. Gảy vừa tay, đọc kim khi dây đã ngân ổn định.</li></ul>`,
+tab:`${H('Hiểu kỹ hơn')}
+<p>Hợp âm đồ cho biết <b>ngón nào bấm ở đâu, cùng lúc</b>. Tab cho biết <b>nốt nào đánh lần lượt</b>. Khi đệm hát bạn đọc hợp âm, khi đánh giai điệu hoặc solo bạn đọc tab.</p>
+<p>Tab thường không ghi trường độ (nốt dài hay ngắn). Hãy nghe bản gốc để biết nhịp, và dùng khoảng cách giữa các số chỉ để đoán.</p>
+${H('Làm từng bước: đọc tab')}
+<ol><li>Tìm dòng có số: dòng đó là dây cần gảy (dòng trên cùng = dây 1, nhỏ nhất).</li><li>Con số là phím cần bấm; số 0 là gảy dây buông.</li><li>Hai số thẳng hàng dọc thì gảy cùng lúc.</li><li>Đọc từ trái sang phải như đọc chữ.</li></ol>
+${ex(['Nghe tab Đô Rê Mi Fa Sol','n:2.1 2.3 1.0 1.1 1.3'],['Am x02210','c:Am'])}
+${H('Lỗi hay gặp')}<ul><li>Đọc ngược tab: nhớ dòng trên cùng là dây <b>nhỏ nhất</b>, giống như khi bạn cúi nhìn xuống đàn.</li><li>Nhầm số trong chấm của hợp âm đồ (số ngón) với số phím.</li></ul>`,
+major:`${H('Hiểu kỹ hơn')}
+<p>Công thức <b>C C N C C C N</b> (C = cung, N = nửa cung) là “công thức nấu” gam trưởng. Bắt đầu từ bất kỳ nốt nào và đi đúng công thức, bạn sẽ ra gam trưởng của nốt đó. Đó là lý do gam Sol trưởng phải có F#: từ E lên F chỉ nửa cung, nhưng công thức cần một cung ở vị trí đó.</p>
+<p>Trên một dây guitar, công thức chính là số phím phải nhảy: <b>2 2 1 2 2 2 1</b>.</p>
+${ex(['Gam Đô trưởng','n:5.3 4.0 4.2 4.3 3.0 3.2 2.0 2.1'],['Gam Đô trưởng trên một dây (dây 5)','n:5.3 5.5 5.7 5.8 5.10 5.12 5.14 5.15'])}
+${H('Làm từng bước: tự dựng gam Rê trưởng')}
+<ol><li>Bắt đầu ở D.</li><li>D + cung = E, + cung = F#, + nửa = G, + cung = A, + cung = B, + cung = C#, + nửa = D.</li><li>Vậy Rê trưởng: D E F# G A B C# D (có 2 dấu thăng).</li></ol>
+${H('Kế hoạch tập')}<p>Đánh gam Đô trưởng lên xuống 5 lần mỗi ngày, vừa đánh vừa đọc tên nốt. Sau đó tự dựng gam Sol và Rê trên một dây theo số phím 2 2 1 2 2 2 1.</p>`,
+triad:`${H('Hiểu kỹ hơn')}
+<p>Khoảng cách 4 nửa cung (quãng 3 trưởng) cho cảm giác sáng, 3 nửa cung (quãng 3 thứ) cho cảm giác tối. Chỉ cần đổi một nốt giữa là hợp âm đổi từ vui sang buồn. Hãy nghe C rồi Cm để cảm nhận.</p>
+<p>Hợp âm 7 có thêm một nốt tạo cảm giác “chưa xong”, muốn đi tiếp. Vì thế G7 hay đứng trước C để dẫn về nhà.</p>
+${ex(['C (vui)','c:C'],['Cm (buồn)','c:Cm'],['G7 rồi C','c:G7 C'],['Các nốt C E G','n:5.3 4.2 3.0'])}
+${H('Làm từng bước: tự tìm nốt của hợp âm')}
+<ol><li>Lấy nốt gốc, ví dụ D.</li><li>Trưởng: đếm lên 4 nửa cung (D → F#), rồi thêm 3 nửa cung (F# → A). D = D F# A.</li><li>Thứ: đếm 3 rồi 4. Dm = D F A.</li></ol>
+${H('Lỗi hay gặp')}<ul><li>Nghĩ rằng hợp âm 6 dây có 6 nốt khác nhau. Thực ra vẫn chỉ 3–4 nốt, được lặp lại ở độ cao khác nhau để nghe dày hơn.</li></ul>`,
+'em-am':`${H('Làm từng bước: bấm Em')}
+<ol><li>Ngón 2 (giữa) bấm dây 5 phím 2.</li><li>Ngón 3 (áp út) bấm dây 4 phím 2, ngay dưới ngón 2.</li><li>Gảy cả 6 dây.</li></ol>
+${H('Làm từng bước: bấm Am')}
+<ol><li>Giữ nguyên hình hai ngón như Em, dịch cả hai xuống một dây: ngón 2 dây 4, ngón 3 dây 3, cùng phím 2.</li><li>Ngón 1 (trỏ) bấm dây 2 phím 1.</li><li>Gảy từ dây 5 xuống, bỏ dây 6.</li></ol>
+${ex(['Em','c:Em'],['Am','c:Am'],['Em → Am → Em → Am','c:Em Am Em Am'])}
+${H('Kiểm tra từng dây')}
+<p>Bấm hợp âm, gảy chậm từng dây một từ trên xuống. Dây nào rè thì ngón bấm dây đó chưa sát phím sắt. Dây nào tắc thì có ngón khác đang chạm vào nó. Sửa xong mới quạt cả hợp âm.</p>
+${H('Lỗi hay gặp')}<ul><li>Bấm bằng phần thịt bụng ngón: ngón sẽ đè lên dây bên cạnh. Dựng ngón đứng lên.</li><li>Nhìn tay quá lâu khi đổi hợp âm: hãy tập nhấc cả cụm ngón lên rồi đặt xuống cùng lúc, như in một con dấu.</li></ul>
+${H('Kế hoạch tập')}<p>Đổi Em ↔ Am liên tục trong 1 phút, đếm số lần đổi kịp. Mỗi ngày cố tăng thêm vài lần. Khi được 30 lần/phút là bạn sẵn sàng sang bài sau.</p>`,
+'c-g':`${H('Làm từng bước: bấm C')}
+<ol><li>Ngón 3 dây 5 phím 3.</li><li>Ngón 2 dây 4 phím 2.</li><li>Ngón 1 dây 2 phím 1.</li><li>Dây 3 và dây 1 buông, phải kêu rõ: kiểm tra xem ngón 2 và ngón 1 có chạm vào không.</li><li>Gảy từ dây 5, bỏ dây 6.</li></ol>
+${H('Làm từng bước: bấm G')}
+<ol><li>Ngón 2 dây 6 phím 3, ngón 1 dây 5 phím 2, ngón 3 dây 1 phím 3.</li><li>Gảy cả 6 dây.</li><li>Cách bấm 3–2–4 (ngón 3 dây 6, ngón 2 dây 5, ngón 4 dây 1) khó hơn lúc đầu nhưng đổi sang C nhanh hơn vì ngón 2, 3 chỉ cần dịch xuống một dây.</li></ol>
+${ex(['C','c:C'],['G','c:G'],['C → G → C → G','c:C G C G'])}
+${H('Lỗi hay gặp')}<ul><li>C kêu đục: thường là ngón 3 chạm vào dây 4, hoặc ngón 2 chạm dây 3. Cong ngón hơn.</li><li>Gảy cả dây 6 khi bấm C: tập đặt pick bắt đầu từ dây 5.</li></ul>
+${H('Mẹo đổi hợp âm nhanh')}<p>Tìm “ngón neo”: ngón nào đứng yên hoặc chỉ trượt nhẹ giữa hai hợp âm thì giữ nó chạm dây. Giữa C và Am, ngón 1 và ngón 2 không đổi chỗ, chỉ ngón 3 di chuyển.</p>`,
+'d-a-e':`${H('Làm từng bước')}
+<ul><li><b>D</b>: ngón 1 dây 3 phím 2, ngón 3 dây 2 phím 3, ngón 2 dây 1 phím 2. Ba ngón tạo hình tam giác. Chỉ gảy từ dây 4.</li>
+<li><b>Dm</b>: như D nhưng ngón 1 bấm dây 1 phím 1, ngón 2 dây 3 phím 2, ngón 3 dây 2 phím 3.</li>
+<li><b>A</b>: ngón 1, 2, 3 xếp hàng ở phím 2 trên dây 4, 3, 2. Nếu ngón to, có thể dùng một ngón chặn cả ba dây.</li>
+<li><b>E</b>: hình Am dời lên một dây: ngón 2 dây 5 phím 2, ngón 3 dây 4 phím 2, ngón 1 dây 3 phím 1.</li></ul>
+${ex(['D','c:D'],['Dm','c:Dm'],['A','c:A'],['E','c:E'],['D và Dm khác nhau','c:D Dm'])}
+${H('Lỗi hay gặp')}<ul><li>D bị rè dây 1: ngón 2 chưa đủ cong, hoặc bụng ngón 3 chạm dây 1.</li><li>A khó vì ba ngón chen trong một ô phím: xếp ngón chéo nhẹ, ngón 3 sát phím sắt nhất.</li></ul>
+${H('Kế hoạch tập')}<p>Bây giờ bạn có 8 hợp âm mở: Em Am C G D A E Dm. Mỗi ngày chọn 2 cặp khó nhất với bạn (thường là C ↔ G, D ↔ A) và đổi qua lại 1 phút mỗi cặp.</p>`,
+change:`${H('Vì sao người mới hay bị ngắt khi đổi hợp âm')}
+<p>Khi đổi hợp âm, tay phải thường dừng lại chờ tay trái. Bài hát vì thế bị khựng. Người chơi lâu năm làm ngược lại: <b>tay phải không bao giờ dừng</b>, tay trái phải kịp, nếu chưa kịp thì quạt dây buông trong nửa phách cuối cũng không sao.</p>
+${H('Làm từng bước')}
+<ol><li><b>Nhấc cả cụm</b>: nhấc tất cả các ngón lên cùng lúc, giữ nguyên hình dạng hợp âm mới trong đầu, đặt xuống cùng lúc.</li>
+<li><b>Ngón neo</b>: ngón nào dùng chung giữa hai hợp âm thì giữ chạm dây. Ví dụ C → Am giữ ngón 1 và 2. G → Em giữ ngón 2 nếu bấm G kiểu 3–2–4.</li>
+<li><b>Ngón dẫn</b>: chọn ngón bấm dây trầm nhất (ngón chạm đất trước), những ngón khác đặt theo sau.</li>
+<li><b>Đổi sớm</b>: ở chữ “và” cuối ô nhịp (phách 4 và), tay trái đã rời hợp âm cũ để kịp phách 1 của hợp âm mới.</li></ol>
+${ex(['G → Em → C → D (chậm)','c:G Em C D'])}
+${H('Bài tập “một phút”')}
+<p>Chọn hai hợp âm, bật máy đếm nhịp ở tab Điệu với 60 BPM. Mỗi phách quạt một cái xuống, mỗi 4 phách đổi hợp âm. Khi không còn khựng, tăng lên 70, 80 BPM. Rồi chuyển sang mỗi 2 phách đổi một lần.</p>
+${H('Lỗi hay gặp')}<ul><li>Bấm chặt quá: chỉ dùng lực vừa đủ cho dây kêu, ngón sẽ nhấc lên nhanh hơn.</li><li>Nhìn tay trái suốt: tập nhắm mắt đổi hợp âm vài lần mỗi ngày để tay tự nhớ.</li></ul>`,
+key:`${H('Hiểu kỹ hơn')}
+<p>Một bài hát giọng Đô trưởng sẽ dùng chủ yếu các hợp âm “cùng nhà” C Dm Em F G Am. Vì thế khi thấy bài có C, F, G thì gần như chắc chắn Am, Dm, Em cũng sẽ xuất hiện. Hiểu điều này giúp bạn đoán hợp âm khi nghe bài, và dịch giọng dễ dàng.</p>
+<p>Người ta viết bậc bằng số La Mã: chữ hoa (I IV V) là hợp âm trưởng, chữ thường (ii iii vi) là thứ. Vòng I – V – vi – IV ở giọng nào cũng có cùng “màu sắc”, chỉ cao thấp khác.</p>
+${ex(['Đô trưởng: C Dm Em F G Am','c:C Dm Em F G Am'],['I – V – vi – IV giọng Sol','c:G D Em C'])}
+${H('Làm từng bước: dịch giọng một bài')}
+<ol><li>Viết số bậc của từng hợp âm trong giọng gốc. Ví dụ giọng C: C = I, Am = vi, F = IV, G = V.</li><li>Lấy các hợp âm cùng bậc trong giọng mới. Giọng G: I = G, vi = Em, IV = C, V = D.</li><li>Bài C Am F G thành G Em C D.</li></ol>
+${H('Kế hoạch tập')}<p>Tự viết 7 hợp âm của giọng Rê trưởng (D Em F#m G A Bm C#dim), rồi đánh vòng I – vi – IV – V của giọng đó.</p>`,
+rhythm:`${H('Hiểu kỹ hơn')}
+<p><b>Phách</b> là nhịp tim của bài hát, thứ bạn vỗ tay hoặc nhịp chân theo. <b>BPM</b> là số phách trong một phút. Mỗi phách chia đôi thành “số” và “và”, tạo ra 8 ô trong một ô nhịp 4/4. Các điệu quạt chỉ là chọn ô nào chạm dây, ô nào bỏ trống.</p>
+${ex(['Ballad trên Am','p:X,,X,L,,L,X,L|Am'],['Quạt xuống đều 4 phách','p:X,,X,,X,,X,|Am'],['Quạt lên xuống đều','p:X,L,X,L,X,L,X,L|Am'])}
+${H('Làm từng bước: tập điệu Ballad')}
+<ol><li>Không cầm đàn, vỗ tay và đếm “1 và 2 và 3 và 4 và”.</li><li>Cầm đàn, chặn các dây bằng tay trái (đặt nhẹ lên dây, không bấm) để quạt ra tiếng “chát”, chỉ tập tay phải.</li><li>Vung tay liên tục xuống – lên – xuống – lên theo từng ô. Chỉ chạm dây ở các ô có X hoặc L: <b>X · X L · L X L</b>.</li><li>Khi đều tay, bấm Am và đánh thật.</li></ol>
+${H('Lỗi hay gặp')}<ul><li>Dừng tay ở ô trống: tay vẫn phải vung, chỉ là đưa pick xa dây ra một chút. Dừng tay là mất nhịp.</li><li>Nhanh dần lên khi hào hứng: luôn tập với máy đếm nhịp.</li></ul>`,
+strum:`${H('Tay phải làm gì khi tay trái bấm hợp âm')}
+<p>Tay trái quyết định <b>nốt gì</b> vang lên, tay phải quyết định <b>nhịp điệu và cảm xúc</b>. Cùng vòng C G Am F, quạt Ballad nghe tình cảm, quạt Pop nghe sôi động, móc dây (rải) nghe nhẹ nhàng. Có hai cách dùng tay phải chính: <b>quạt chả</b> và <b>móc dây</b>.</p>
+${H('Quạt chả: làm từng bước')}
+<ol><li>Cầm pick lỏng tay, chuyển động chủ yếu từ <b>cổ tay</b> như vẩy nước khỏi tay, không phải từ khuỷu hay vai.</li>
+<li><b>Quạt xuống (X)</b>: từ dây trầm (dây 6, 5 hoặc 4 tùy hợp âm) xuống tới dây 1, lướt qua cả các dây.</li>
+<li><b>Quạt lên (L)</b>: nhẹ hơn, chỉ cần chạm 3–4 dây nhỏ (dây 1, 2, 3).</li>
+<li>Gảy hợp âm nào thì bắt đầu từ dây gốc của hợp âm đó: C từ dây 5, D từ dây 4, G và Em từ dây 6.</li>
+<li><b>Chặn tiếng (chát)</b>: quạt xuống rồi áp ngay mép bàn tay phải lên dây để tắt tiếng, tạo tiếng “chát” như trống. Điệu Slow, Bolero dùng nhiều.</li></ol>
+${ex(['Ballad X · X L · L X L','p:X,,X,L,,L,X,L|C'],['Pop X · X L X L X L','p:X,,X,L,X,L,X,L|G'])}
+${H('Móc dây (rải): làm từng bước')}
+<ol><li>Không dùng pick. Ngón cái (P) phụ trách 3 dây trầm 6, 5, 4. Ngón trỏ (i) dây 3, ngón giữa (m) dây 2, ngón áp út (a) dây 1.</li>
+<li>Ngón cái luôn đánh <b>dây gốc</b> của hợp âm trước: Am dây 5, C dây 5, G dây 6, Em dây 6, D dây 4.</li>
+<li>Kiểu cơ bản 4/4: <b>P – i – m – a – m – i</b> rồi lặp lại, hoặc P – i – m – i – a – i – m – i.</li>
+<li>Ngón đặt sẵn lên dây trước khi gảy, gảy bằng cách móc nhẹ vào lòng bàn tay, không kéo dây ra ngoài.</li></ol>
+${ex(['Rải Am: P i m a m i','n:5.0 3.2 2.1 1.0 2.1 3.2'],['Rải C','n:5.3 3.0 2.1 1.0 2.1 3.0'],['Rải G (ngón cái dây 6)','n:6.3 3.0 2.0 1.3 2.0 3.0'])}
+${H('Chọn cách nào cho bài nào')}
+<ul><li>Bài chậm, tình cảm, đoạn verse: móc dây hoặc Ballad nhẹ.</li><li>Điệp khúc, bài sôi động: quạt Pop, quạt mạnh hơn.</li><li>Bolero, Rumba, Slow: xem tab <b>Điệu</b>, mỗi điệu có mẫu đàn để nghe.</li><li>Nếu đã chép bài từ video, phần <b>Tay phải đánh thế nào</b> trong tab Chép bài sẽ đoán kiểu quạt của video cho bạn.</li></ul>
+${H('Lỗi hay gặp')}<ul><li>Cầm pick quá chặt: tiếng gắt và mỏi tay. Cầm vừa đủ để pick không rơi.</li><li>Quạt bằng cả cánh tay: nhanh mệt, khó giữ nhịp. Khuỷu tay gần như đứng yên.</li><li>Rải mà ngón cái đánh sai dây gốc: hợp âm nghe “lơ lửng”. Nhớ dây gốc của từng hợp âm.</li></ul>
+${H('Kế hoạch tập')}<p>Mỗi ngày 10 phút: 5 phút quạt Ballad trên vòng C G Am F với máy đếm nhịp 70 BPM, 5 phút rải P i m a m i trên Am và C.</p>`,
+prog:`${H('Hiểu kỹ hơn')}
+<p>Rất nhiều bài pop, nhạc trẻ dùng cùng một vòng hợp âm, chỉ khác giọng và giai điệu. Biết vài vòng phổ biến, bạn có thể đệm được hàng trăm bài mà không cần học từng bài một.</p>
+<ul><li><b>I – V – vi – IV</b>: C G Am F. Vòng “quốc dân” của nhạc pop.</li><li><b>vi – IV – I – V</b>: Am F C G. Cùng 4 hợp âm, bắt đầu buồn hơn.</li><li><b>I – vi – IV – V</b>: C Am F G. Vòng thập niên 50–60, nhạc xưa, nhạc vàng hay dùng.</li></ul>
+${ex(['C G Am F','c:C G Am F'],['Am F C G','c:Am F C G'],['C Am F G','c:C Am F G'])}
+${H('Capo dùng thế nào')}
+<ol><li>Bài hát quá thấp hoặc quá cao so với giọng bạn: kẹp capo để nâng giọng mà vẫn bấm thế quen.</li><li>Mỗi phím capo nâng nửa cung. Capo 2 + thế G = A, capo 3 + thế C = Eb.</li><li>Bài có hợp âm chặn khó (như Bb, F#m): tìm capo để đổi sang thế mở. App ở tab Chép bài có nút gợi ý capo.</li></ol>
+${H('Kế hoạch tập')}<p>Đánh vòng C G Am F với điệu Ballad, mỗi hợp âm một ô nhịp, 4 lần liền không dừng. Rồi thử hát theo một bài bạn thích dùng vòng này.</p>`,
+barre:`${H('Vì sao hợp âm chặn khó')}
+<p>Ngón trỏ phải đè 5–6 dây cùng lúc, trong khi các ngón khác vẫn bấm. Ai cũng thấy khó trong vài tuần đầu. Lực không đến từ việc bóp mạnh, mà từ <b>đặt đúng chỗ</b> và dùng sức nặng của cánh tay.</p>
+${H('Làm từng bước')}
+<ol><li>Chỉ chặn trước, chưa bấm ngón khác: ngón trỏ đè ngang 6 dây ở phím 1, sát phím sắt. Xoay nhẹ ngón trỏ để <b>cạnh xương</b> (phía ngón cái) chạm dây thay vì bụng ngón mềm.</li>
+<li>Gảy từng dây. Dây nào tắc thì nhích ngón trỏ lên xuống một chút để nếp gấp đốt ngón không nằm đúng dây đó.</li>
+<li>Ngón cái hạ thấp sau cần, khoảng sau ngón giữa. Hơi kéo khuỷu tay về phía người để cánh tay giúp ép.</li>
+<li>Thêm các ngón còn lại theo hình E (cho F) hoặc hình Am (cho Bm).</li></ol>
+${ex(['F','c:F'],['Bm','c:Bm'],['F rồi C','c:F C'])}
+${H('Lỗi hay gặp và cách sửa')}
+<ul><li>Dây 2 hoặc dây 3 tắc: đó là chỗ nếp gấp đốt ngón trỏ. Trượt ngón trỏ lên một chút.</li><li>Đau cổ tay: bạn đang bóp bằng ngón cái. Thả ngón cái, dùng lực kéo của cánh tay.</li><li>Không thể giữ lâu: tập chặn 10 giây rồi thả, lặp lại 5 lần, mỗi ngày.</li></ul>
+${H('Tạm thời khi chưa chặn được')}<p>F có thể bấm “F nhỏ”: ngón 1 chặn dây 1 và 2 ở phím 1, ngón 2 dây 3 phím 2, ngón 3 dây 4 phím 3, chỉ gảy 4 dây. Hoặc dùng capo để tránh hợp âm chặn.</p>`,
+pent:`${H('Hiểu kỹ hơn')}
+<p>Ngũ cung thứ bỏ đi 2 nốt dễ nghe “chói” của gam thứ (bậc 2 và b6). Vì vậy bạn đánh nốt nào trong 5 nốt này trên nền nhạc giọng La thứ cũng nghe hợp. Đó là lý do nó là gam đầu tiên để học solo.</p>
+${ex(['Ngũ cung La thứ thế 1','n:6.5 6.8 5.5 5.7 4.5 4.7 3.5 3.7 2.5 2.8 1.5 1.8'],['Nền Am để tập','c:Am'])}
+${H('Làm từng bước')}
+<ol><li>Đặt ngón 1 ở phím 5 dây 6 (nốt A, nốt gốc).</li><li>Mỗi dây hai nốt: dây 6, 5, 4, 3 dùng phím 5 và 7 (ngón 1 và 3), riêng dây 6, 2, 1 nốt thứ hai ở phím 8 (ngón 4).</li><li>Đi lên từ dây 6 đến dây 1, rồi đi xuống, mỗi nốt một phách, với máy đếm nhịp 60 BPM.</li><li>Gảy luân phiên xuống – lên bằng pick (alternate picking).</li></ol>
+${H('Bắt đầu chơi như solo')}<ul><li>Chọn 3 nốt liền nhau, đánh qua lại tạo thành câu ngắn.</li><li>Luôn kết thúc câu ở nốt A (màu cam): câu nhạc sẽ nghe “về nhà”.</li><li>Ít nốt nhưng có nhịp hay hơn nhiều nốt mà lộn xộn.</li></ul>`,
+blues:`${H('Hiểu kỹ hơn')}
+<p>Nốt blue (b5) là nốt “sai cố ý”: nghe hơi lạc, căng, nên chỉ lướt qua để nối D và E. Đây là âm thanh đặc trưng của blues, rock cổ điển.</p>
+<p><b>Vòng blues 12 ô</b> là khung của hầu hết bài blues: 4 ô I, 2 ô IV, 2 ô I, 1 ô V, 1 ô IV, 2 ô I (ô cuối thường là V để quay lại).</p>
+${ex(['Gam blues La','n:6.5 6.8 5.5 5.6 5.7 4.5 4.7 3.5 3.7 3.8 2.5 2.8 1.5 1.8'],['Lướt D – Eb – E','n:5.5 5.6 5.7'],['A7 D7 E7','c:A7 D7 E7'])}
+${H('Kế hoạch tập')}<p>Mở tab <b>Điệu</b>, chọn Blues shuffle, bấm phát nền. Trong khi nền chạy, đánh gam blues lên xuống, rồi tự chơi câu ngắn kết ở nốt A.</p>`,
+lick:`${H('Hiểu kỹ hơn')}
+<p>Người chơi giỏi không chạy gam lên xuống khi solo. Họ ghép các câu ngắn (lick) như người nói ghép từ thành câu. Học thuộc vài lick, rồi biến tấu nhịp, thêm bớt nốt, là bạn đã bắt đầu “nói” bằng đàn.</p>
+${ex(['Nghe câu lick','n:1.5 2.8 2.5 3.8 3.7 3.5 4.7'])}
+${H('Kỹ thuật làm câu nhạc sống động')}
+<ul><li><b>Bend</b>: bấm dây rồi đẩy dây lên phía trên (về phía mặt) để nốt cao lên. Bend dây 3 phím 7 lên một cung để thành nốt E. Dùng 2–3 ngón cùng đẩy cho khỏe.</li>
+<li><b>Slide</b>: bấm một nốt, gảy, rồi trượt ngón sang phím khác mà không nhấc lên.</li>
+<li><b>Hammer-on</b>: gảy dây 3 phím 5, rồi gõ mạnh ngón 3 xuống phím 7: nốt mới kêu mà không cần gảy.</li>
+<li><b>Pull-off</b>: ngược lại, đang bấm phím 7, kéo ngón ra khỏi dây (như móc nhẹ) để dây phím 5 kêu.</li>
+<li><b>Vibrato</b>: rung nhẹ dây lên xuống khi nốt đang ngân, làm nốt “hát” hơn.</li></ul>
+${H('Kế hoạch tập')}<p>Tập câu lick thật chậm 10 lần đến khi không sai, rồi đánh với nền Blues shuffle ở tab Điệu. Sau đó thử đổi nhịp: kéo dài nốt cuối, hoặc lặp lại 2 nốt đầu.</p>`,
+pmaj:`${H('Hiểu kỹ hơn')}
+<p>Cùng 5 nốt, nhưng “nhà” khác thì cảm giác khác. Trên nền C, kết câu ở C nghe sáng; trên nền Am, kết ở A nghe buồn. Đây gọi là giọng tương ứng (relative), và là bí mật vì sao một thế tay dùng được cho cả bài vui lẫn buồn.</p>
+${ex(['Ngũ cung Đô trưởng từ C','n:6.8 5.5 5.7 4.5 4.7 3.5'],['Nền C','c:C'],['Nền Am','c:Am'])}
+${H('Làm từng bước')}
+<ol><li>Mở tab <b>Gam</b>, chọn Ngũ cung trưởng, giọng C để xem các nốt gốc.</li><li>Nhờ ai đó (hoặc tab Điệu) đánh nền C – G – Am – F, bạn chơi câu ngắn kết ở C.</li><li>Đổi nền sang Am – F – C – G, chơi lại câu đó nhưng kết ở A.</li></ol>
+${H('Bước tiếp theo sau lộ trình')}<ul><li>Học 5 thế ngũ cung để chơi khắp cần đàn (tab Gam → Cả cần đàn).</li><li>Chép một bài bạn thích ở tab Chép bài, tập theo video ở tốc độ 0.75×.</li><li>Ghi âm bản thân mỗi tuần để nghe tiến bộ.</li></ul>`};
+const NEWL={
+posture:{id:'posture',t:'Cầm đàn và tư thế',d:'Ngồi, ôm đàn, cầm pick',b:`<p>Trước khi học nốt, hãy ngồi và cầm đàn cho đúng. Tư thế đúng giúp tay trái bấm nhẹ hơn, tay phải vung đều hơn, và bạn không bị đau khi tập lâu.</p>
+<ul><li>Lưng thẳng, eo đàn tựa lên đùi phải, mặt đàn gần như thẳng đứng.</li><li>Ngón cái trái đặt sau cần, đầu ngón bấm sát phím sắt.</li><li>Pick kẹp giữa ngón cái và cạnh ngón trỏ, ló ra 2–3 mm.</li></ul>`,
+q:[['Ngón tay trái nên bấm ở đâu trong ô phím?',['Sát phím sắt phía thân đàn','Chính giữa ô phím','Sát phím sắt phía đầu đàn'],0],['Quạt dây chủ yếu dùng khớp nào?',['Cổ tay','Vai','Khuỷu tay'],0]],
+ct:'Ngồi đúng tư thế, gảy lần lượt dây 6, dây 4, dây 1 bằng pick cho kêu rõ.',cs:[N(6,0),N(4,0),N(1,0)]},
+change:{id:'change',t:'Đổi hợp âm không bị ngắt',d:'Ngón neo, nhấc cả cụm',b:`<p>Biết bấm hợp âm chưa đủ, bạn cần đổi hợp âm kịp nhịp. Bí quyết: tay phải không bao giờ dừng, tay trái đổi sớm ở nửa phách cuối, dùng ngón neo và nhấc cả cụm ngón cùng lúc.</p>`,
+q:[['Khi tay trái chưa kịp đổi hợp âm, tay phải nên?',['Vẫn quạt tiếp đúng nhịp','Dừng lại chờ','Quạt nhanh hơn'],0],['Từ C sang Am, ngón nào giữ nguyên?',['Ngón 1 và 2','Ngón 3','Không ngón nào'],0]],
+ct:'Đổi lần lượt G, Em, C, D, mỗi hợp âm kêu rõ mới sang hợp âm tiếp.',cs:[C('G'),C('Em'),C('C'),C('D')]},
+strum:{id:'strum',t:'Tay phải: quạt chả và móc dây',d:'Tay trái bấm, tay phải đánh thế nào',b:`<p>Tay trái chọn nốt, tay phải tạo nhịp điệu. Có hai cách chính: <b>quạt chả</b> bằng pick (X xuống, L lên) và <b>móc dây</b> bằng ngón (ngón cái đánh dây gốc, ngón trỏ – giữa – áp út đánh dây 3, 2, 1).</p>`,
+q:[['Khi móc dây hợp âm Am, ngón cái đánh dây nào?',['Dây 5','Dây 6','Dây 1'],0],['Quạt lên (L) thường chạm những dây nào?',['3–4 dây nhỏ','Cả 6 dây','Chỉ dây 6'],0],['Hợp âm D bắt đầu quạt từ dây nào?',['Dây 4','Dây 6','Dây 5'],0]],
+ct:'Rải hợp âm Am bằng ngón theo kiểu P i m a: dây 5, dây 3, dây 2, dây 1, rồi quạt cả hợp âm Am và C.',cs:[N(5,0),N(3,2),N(2,1),N(1,0),C('Am'),C('C')]}};
+L.unshift(NEWL.posture);L.splice(L.findIndex(l=>l.id==='d-a-e')+1,0,NEWL.change);L.splice(L.findIndex(l=>l.id==='rhythm')+1,0,NEWL.strum);
+const SHAPES={Cm:'x35543'};
+function strumAt(c,t,up,vol=.32){const sh=c.s||c;const idx=[];sh.split('').forEach((v,i)=>{if(v!=='x')idx.push(i)});const use=up?idx.slice(-4).reverse():idx;
+ use.forEach((i,k)=>pluck(mf(OPEN[i].m+ +sh[i]),t+k*(up?.02:.03),1.6,up?vol*.6:vol))}
+function playSpec(sp){const [k,v]=[sp[0],sp.slice(2)];const ch=n=>CHORDS.find(c=>c.n===n)||(SHAPES[n]?{s:SHAPES[n]}:null);
+ if(k==='n')v.split(' ').forEach((x,i)=>{const [st,f]=x.split('.').map(Number);pluck(mf(OPEN[6-st].m+f),i*.42,1.4,.45)});
+ else if(k==='c')v.split(' ').forEach((n,i)=>{const c=ch(n);if(c)strumAt(c,i*1.3)});
+ else if(k==='p'){const [pat,cn]=v.split('|'),sl=pat.split(','),c=ch(cn),e=60/80/2;for(let b=0;b<2;b++)sl.forEach((x,i)=>{if(x&&c)strumAt(c,(b*8+i)*e,x==='L')})}}
+$('#lesson').addEventListener('click',e=>{const b=e.target.closest('[data-pl]');if(b){ttsStop();playSpec(b.dataset.pl)}});
 let prog=store.get('gz-prog',{});
 const passed=l=>{const p=prog[l.id];return!!(p&&p.q&&p.s>=.8)};
 const curIdx=()=>{const i=L.findIndex(l=>!passed(l));return i<0?L.length:i};
 function renderMap(){
  const cur=curIdx(),n=L.filter(passed).length;let h='',offs=[0,18,32,18];
- L.forEach((l,i)=>{const st=STAGES.find(s=>s[1]===i);if(st)h+=`<p class="stage-h">${st[0]}</p>`;
+ L.forEach((l,i)=>{const st=STAGES.find(s=>s[1]===l.id);if(st)h+=`<p class="stage-h">${st[0]}</p>`;
   const cls=passed(l)?'done':i===cur?'cur':i>cur?'lock':'';
   h+=`<button class="node ${cls}" data-i="${i}" style="padding-left:${offs[i%4]}%"><span class="c">${passed(l)?'✓':i+1}</span><span><b>${l.t}</b><span class="t">${l.d}</span></span></button>`});
- $('#map').innerHTML=h;$('#progbar').style.width=(n/L.length*100)+'%';$('#hdr').textContent=`Đã xong ${n}/${L.length} bài`;
+ $('#map').innerHTML=h;$('#lcount').textContent=L.length;$('#progbar').style.width=(n/L.length*100)+'%';$('#hdr').textContent=`Đã xong ${n}/${L.length} bài`;
  $('#contBtn').textContent=cur<L.length?`Tiếp tục: Bài ${cur+1} · ${L[cur].t}`:'Bạn đã hoàn thành cả lộ trình!';$('#contBtn').dataset.i=Math.min(cur,L.length-1);
 }
 function lessonStatus(l){const p=prog[l.id]||{};return`<span class="${p.q?'y':''}">Câu hỏi ${p.q?'✓':'chưa xong'}</span><span class="${p.s>=.8?'y':''}">Đánh đàn ${p.s!=null?Math.round(p.s*100)+'%':'chưa làm'}${p.s>=.8?' ✓':''}</span>${passed(l)?'<span class="y">Hoàn thành</span>':''}`}
@@ -598,7 +817,7 @@ function openLesson(i){
  <div class="row" style="margin-bottom:12px"><button class="primary" id="ttsBtn">Nghe giảng bài</button>
  <select id="ttsRate" aria-label="Tốc độ đọc" style="width:auto;flex:none"><option value=".85">Chậm</option><option value="1" selected>Vừa</option><option value="1.2">Nhanh</option></select></div>
  <p class="msg" id="ttsNote"></p>
- <div class="card body">${l.b}</div>
+ <div class="card body">${l.b}${XD[l.id]||''}</div>
  <div class="card quiz"><h3>1 · Câu hỏi</h3>${l.q.map((q,qi)=>`<p><b>${q[0]}</b></p><div data-q="${qi}">${q[1].map((a,ai)=>`<button data-a="${ai}">${a}</button>`).join('')}</div>`).join('')}<p id="qres" class="msg"></p></div>
  <div class="chal"><h3>2 · Thử thách đánh đàn</h3><p class="msg" id="lct" style="color:#E5D6C3">${l.ct} Cần đúng ít nhất 80% để qua bài.</p><div id="lchal"></div></div>
  ${i<L.length-1?`<button class="primary" id="nextL" style="width:100%">Bài tiếp: ${L[i+1].t} →</button>`:''}`;
@@ -609,7 +828,7 @@ function openLesson(i){
   else b.classList.add('wrong')}));
  makeChallenge($('#lchal'),l.cs,{onDone:sc=>{const p=prog[l.id]||{};prog[l.id]={...p,s:Math.max(p.s||0,sc)};store.set('gz-prog',prog);$('#lstat').innerHTML=lessonStatus(l)}});
  $('#ttsRate').value=String(TTS.rate);$('#ttsRate').onchange=e=>TTS.rate=+e.target.value;
- $('#ttsBtn').onclick=()=>{const els=[$('#ltitle'),...box.querySelectorAll('.body p, .body li')].filter(e=>!e.closest('.board2')&&e.innerText.trim());
+ $('#ttsBtn').onclick=()=>{const els=[$('#ltitle'),...box.querySelectorAll('.body p, .body li, .body h3')].filter(e=>!e.closest('.board2')&&e.innerText.trim());
   const end=$('#lct');end.dataset.say='Phần kiểm tra. Đầu tiên trả lời câu hỏi bên dưới. Sau đó là thử thách đánh đàn: '+l.ct+' Bấm nút Nghe tôi đánh rồi bắt đầu. Chúc bạn tập tốt!';
   ttsPlay([...els,end],$('#ttsNote'))};
  $('#back').onclick=closeLesson;const n=$('#nextL');if(n)n.onclick=()=>{openLesson(i+1);scrollTo(0,0)};
@@ -1162,6 +1381,26 @@ const VIEWS=['hoc','hop-am','gam','chep','nghe','nhip'];
 function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'hoc';
  VIEWS.forEach(x=>$('#v-'+x).classList.toggle('on',x===v));document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v))}
 addEventListener('hashchange',route);route();
+
+/* ---------- auto-update (Android app) ---------- */
+try{localStorage.setItem('gz-try','0')}catch(e){}// this copy started fine
+const UPD_URL='https://raw.githubusercontent.com/quocdat16610-web/GuitarZero/main/docs/index.html';
+const isApp=()=>{try{return!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())}catch(e){return false}};
+const verTxt=v=>{v=String(v);return`${+v.slice(6,8)}/${+v.slice(4,6)}/${v.slice(0,4)} · bản ${+v.slice(8)}`};
+async function checkUpdate(force){
+ if(!isApp())return'web';const last=+localStorage.getItem('gz-upd-t')||0;if(!force&&Date.now()-last<3*3600e3)return'skip';
+ localStorage.setItem('gz-upd-t',Date.now());
+ const r=await fetch(UPD_URL+'?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error(r.status);const html=await r.text();
+ const m=html.match(/var GZ_VER=(\d+);/);if(!m||!/<\/html>\s*$/.test(html))throw new Error('bad');const v=+m[1];
+ const have=JSON.parse(localStorage.getItem('gz-code')||'null');
+ if(v<=GZ_VER||v===+localStorage.getItem('gz-bad'))return'latest';if(have&&have.v===v){showUpd(v);return'new'}
+ localStorage.setItem('gz-code',JSON.stringify({v,html}));localStorage.setItem('gz-try','0');showUpd(v);return'new'}
+function showUpd(v){if($('#updBar'))return;const d=document.createElement('div');d.id='updBar';d.className='upd';
+ d.innerHTML=`<span>Đã tải bản mới (${verTxt(v)}). Mở lại app hoặc bấm để dùng ngay.</span><button class="primary">Dùng ngay</button><button aria-label="Để sau">✕</button>`;
+ d.querySelector('.primary').onclick=()=>location.reload();d.querySelector('[aria-label]').onclick=()=>d.remove();document.body.appendChild(d)}
+function renderVer(msg){const el=$('#verLine');el.innerHTML=`Phiên bản ${verTxt(GZ_VER)}. `+(isApp()?`<button id="updBtn">Kiểm tra cập nhật</button> <span id="updMsg">${msg||'App tự cập nhật khi có mạng.'}</span>`:'Bản web luôn là bản mới nhất.');
+ const b=$('#updBtn');if(b)b.onclick=async()=>{$('#updMsg').textContent='Đang kiểm tra…';try{const r=await checkUpdate(true);$('#updMsg').textContent=r==='latest'?'Bạn đang dùng bản mới nhất.':'Đã tải bản mới.'}catch(e){$('#updMsg').textContent='Không kết nối được, thử lại khi có mạng.'}}}
+renderVer();setTimeout(()=>checkUpdate(false).catch(()=>{}),4000);
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!window.Capacitor)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 }
 </script>

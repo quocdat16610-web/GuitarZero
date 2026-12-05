@@ -6,6 +6,9 @@ App học guitar từ số 0 bằng tiếng Việt.
 - **Giọng giảng**: bấm “Nghe giảng bài” để app đọc bài cho bạn.
 - **Hợp âm**: 18 thế bấm, chạm để nghe.
 - **Gam**: ngũ cung, blues, trưởng, thứ ở mọi giọng.
+- **Tự cập nhật** (bản Android): khi có mạng, app tự tải giao diện mới nhất từ repo này, lần mở sau là dùng bản mới, không cần cài lại APK. Bản mới bị lỗi thì sau 3 lần mở app tự quay về bản cũ. Chỉ khi đổi phần native (quyền, plugin) mới cần cài APK mới.
+  - Khi phát hành: tăng `GZ_VER` (dạng yyyymmddNN) ở đầu `docs/index.html`.
+- **Lộ trình 21 bài**, mỗi bài có phần giảng chi tiết: hiểu kỹ hơn, làm từng bước, lỗi hay gặp, kế hoạch tập, nút nghe ví dụ. Có bài tư thế cầm đàn, đổi hợp âm và tay phải (quạt chả, móc dây).
 - **Chép bài**: gửi video hoặc file nhạc, app chép ra bản hợp âm và tab, phát video kèm để nhìn và đánh theo (có phát chậm 0.5×, 0.75×).
   - Dùng được với video hướng dẫn: tự bỏ qua lời giảng và tiếng hát, tự bù khi đàn trong video lên dây lệch.
   - Tay phải: đoán kiểu quạt (X = xuống, L = lên) và tốc độ BPM, so với thư viện điệu, bấm một nút để tập điệu đó.
