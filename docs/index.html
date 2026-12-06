@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <script>
-var GZ_VER=2026120501;
+var GZ_VER=2026120601;
 // auto-update: a newer copy of this page downloaded from GitHub runs instead of the bundled one
 (function(){try{var o=JSON.parse(localStorage.getItem('gz-code')||'null');if(!o||!(o.v>GZ_VER))return;
  var n=+localStorage.getItem('gz-try')||0;if(n>=3){localStorage.setItem('gz-bad',o.v);localStorage.removeItem('gz-code');localStorage.setItem('gz-try','0');return}// it kept failing: back to the bundled copy
@@ -201,6 +201,27 @@ pre.txt{white-space:pre;overflow-x:auto;font-size:13px;background:var(--bg);padd
 .ex{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.ex button{min-height:40px;font-size:14px;border-radius:999px;padding:6px 14px}
 .upd{position:fixed;left:10px;right:10px;bottom:84px;z-index:20;background:var(--wood);color:var(--pearl);border-radius:16px;padding:12px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 6px 24px #0006}
 .upd span{flex:1}
+nav{grid-template-columns:repeat(7,1fr)!important}
+nav a{font-size:10.5px!important}
+#fqBoard svg{width:100%;height:auto}.fqk .right small,.fqk .wrong small{color:inherit}
+#lySeg{display:grid;grid-template-columns:1fr 1fr}#lySeg button{min-height:44px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.stats b{display:block;font-size:30px;line-height:1.1}.stats small{color:var(--soft);font-size:13px}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;align-items:end;height:90px;margin-top:6px}
+.week div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;height:100%}
+.week i{display:block;width:70%;background:var(--brass);border-radius:6px 6px 2px 2px}.week small{font-size:12px;color:var(--soft)}.week .t small{color:var(--ink);font-weight:800}
+.cgdg{display:flex;gap:10px;margin:10px 0}.cgdg .chd{width:90px;color:var(--pearl)}
+.bigt{flex-direction:column;align-items:flex-start;gap:2px;margin:10px 0}.bigt small{color:#D8C7B2}.bigt b{font-size:54px;line-height:1;color:#fff}.bigt span{color:#E5D6C3}
+.target.ok{background:#2E8B57}
+.fqk{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}.fqk button{padding:8px 0;font-weight:800;font-size:17px;min-height:52px}.fqk small{display:block;font-weight:400;font-size:11px;color:var(--soft)}
+.fqk .right,.earo .right{background:#2E8B57;color:#fff;border-color:#2E8B57}.fqk .wrong,.earo .wrong{background:#B5482A;color:#fff;border-color:#B5482A}
+.earo{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.earo button{min-height:52px}
+.cfg{background:var(--wood);border-radius:14px;padding:8px;color:var(--pearl);margin:10px 0;overflow-x:auto}
+.cfh,.cfr{display:grid;grid-template-columns:44px 34px repeat(7,minmax(24px,1fr));gap:3px;align-items:center}
+.cfh span{text-align:center;font-size:12px;color:#D8C7B2}.cfr .lab{font-size:13px;color:#D8C7B2}
+.cfr button{min-height:38px;padding:0;border-radius:8px;background:#4A2F21;border:1px solid #6D4A34;color:var(--pearl);font-weight:800;background-image:linear-gradient(#D9C9A5,#D9C9A5);background-size:100% 2px;background-position:center;background-repeat:no-repeat}
+.cfr button.on{background:var(--brass);color:#24170F}.cfr button.x{color:#BCA996}
+.cfo{display:flex;flex-direction:column;gap:2px;margin:6px 0 10px}.cfn{font-size:40px;line-height:1.1}.cfo span{font-weight:600}.cfo small{color:var(--soft)}
 .hide{display:none!important}
 @media (prefers-reduced-motion:reduce){.needle i{transition:none}}
 </style>
@@ -286,6 +307,32 @@ pre.txt{white-space:pre;overflow-x:auto;font-size:13px;background:var(--bg);padd
 <div class="card"><h3>Bài đã chép</h3><div id="trLib"><p class="msg">Chưa có bài nào.</p></div></div>
 </section>
 
+<section class="view" id="v-luyen">
+<h2>Luyện mỗi ngày</h2>
+<p class="sub">Giữ chuỗi ngày tập, chơi các trò luyện ngón, luyện tai và tra tên hợp âm.</p>
+<div class="card"><div class="row" style="justify-content:space-between"><h3>Hôm nay</h3><select id="lyGoal" aria-label="Mục tiêu mỗi ngày" style="width:auto;flex:none"></select></div><div id="lyToday"></div>
+ <p class="msg">Thời gian chỉ được tính khi bạn đang tập thật: bật micro, chơi trò luyện, chạy máy đếm nhịp hoặc phát video Chép bài.</p></div>
+<div class="seg" id="lySeg" style="margin-bottom:12px"><button data-v="cg" class="on">Đổi hợp âm</button><button data-v="fq">Nhớ cần đàn</button><button data-v="ear">Luyện tai</button><button data-v="cf">Tìm tên hợp âm</button></div>
+<div class="lypane chal" id="ly-cg"><h3>Đổi hợp âm 1 phút</h3><p class="msg" style="color:#E5D6C3">Chọn hai hợp âm, bấm bắt đầu rồi đổi qua lại liên tục. App nghe qua micro và đếm số lần bạn đổi đúng. Đây là cách luyện đổi hợp âm nhanh nhất.</p>
+ <div class="row" style="gap:8px"><select id="cgA" aria-label="Hợp âm thứ nhất" style="width:auto;flex:none"></select><span>↔</span><select id="cgB" aria-label="Hợp âm thứ hai" style="width:auto;flex:none"></select></div>
+ <div class="cgdg" id="cgDg"></div>
+ <div class="target bigt" id="cgNow"><small>Sẵn sàng</small><b>–</b></div>
+ <div class="row"><button class="primary" id="cgGo">Bắt đầu 1 phút</button><label class="btn">Ghi âm để chấm<input id="cgRec" type="file" accept="audio/*,video/*" capture class="hide"></label></div>
+ <p class="msg" id="cgMsg" style="color:#E5D6C3"></p><p class="msg" id="cgBest" style="color:#D8C7B2"></p></div>
+<div class="lypane card hide" id="ly-fq"><h3>Nhớ nốt trên cần đàn</h3><p class="msg">Chấm cam hiện ở một phím, bấm tên nốt đúng càng nhanh càng tốt trong 1 phút.</p>
+ <div class="seg" id="fqRange"><button data-v="65" class="on">Dây 6–5</button><button data-v="low">Dây 6–4</button><button data-v="all">Cả 6 dây</button></div>
+ <div class="board2" id="fqBoard" style="margin:10px 0"></div><p class="msg" id="fqScore"></p>
+ <div class="fqk" id="fqKeys"></div>
+ <div class="row" style="margin-top:10px"><button class="primary" id="fqGo">Bắt đầu 1 phút</button></div><p class="msg" id="fqMsg"></p><p class="msg" id="fqBest"></p></div>
+<div class="lypane card hide" id="ly-ear"><h3>Luyện tai</h3><p class="msg">Nghe rồi đoán. Tai tốt giúp bạn tự dò hợp âm, lên dây không cần máy và chơi theo bài nhanh hơn.</p>
+ <div class="seg" id="earSeg"></div>
+ <div class="row" style="margin:12px 0"><button class="primary" id="earGo">Câu đầu tiên</button><button id="earAgain">Nghe lại</button></div>
+ <div class="earo" id="earOpts"></div><p class="msg" id="earMsg"></p></div>
+<div class="lypane card hide" id="ly-cf"><h3>Tìm tên hợp âm</h3><p class="msg">Bấm vào các ô để đặt ngón lên cần đàn (mỗi dây một ngón), app cho biết tên hợp âm. Bấm ô ×/○ để đổi giữa không gảy và gảy dây buông.</p>
+ <div id="cfGrid"></div><div class="cfo" id="cfOut"></div>
+ <div class="row"><button class="primary" id="cfPlay">▶ Nghe</button><button id="cfClear">Xoá hết</button><select id="cfLoad" aria-label="Nạp thế bấm" style="width:auto;flex:none"></select></div></div>
+</section>
+
 <section class="view" id="v-nghe">
 <h2>Nghe bạn đánh</h2>
 <p class="sub">Gảy một dây để biết nốt và các chỗ có thể bấm ra nốt đó, hoặc quạt cả hợp âm để app đoán tên hợp âm.</p>
@@ -361,6 +408,7 @@ pre.txt{white-space:pre;overflow-x:auto;font-size:13px;background:var(--bg);padd
 <a href="#hop-am" data-v="hop-am"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 3v18M13 3v18M5 9h14M5 15h14"/></svg>Hợp âm</a>
 <a href="#gam" data-v="gam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 20l4-6 4 3 4-8 6 4"/><circle cx="7" cy="14" r="1.5"/><circle cx="15" cy="9" r="1.5"/></svg>Gam</a>
 <a href="#chep" data-v="chep"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="13" height="14" rx="2"/><path d="M16 10l5-3v10l-5-3M7 10h5M7 14h3"/></svg>Chép bài</a>
+<a href="#luyen" data-v="luyen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2c1 4 5 5 5 10a5 5 0 0 1-10 0c0-3 2-4 2-7 2 1 3 3 3 5"/></svg>Luyện</a>
 <a href="#nghe" data-v="nghe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg>Nghe</a>
 <a href="#nhip" data-v="nhip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 21h8L13 3h-2zM12 14l6-8"/></svg>Điệu</a>
 </nav>
@@ -1377,10 +1425,119 @@ $('#metroBtn').onclick=()=>{if(playing){stopMetro();return}
 pickPat(PATS[0]);
 
 /* ---------- routing ---------- */
-const VIEWS=['hoc','hop-am','gam','chep','nghe','nhip'];
+const VIEWS=['hoc','hop-am','gam','chep','luyen','nghe','nhip'];
 function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'hoc';
  VIEWS.forEach(x=>$('#v-'+x).classList.toggle('on',x===v));document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v))}
 addEventListener('hashchange',route);route();
+
+/* ---------- practice tab: streak, chord changes, fretboard quiz, ear training, chord finder ---------- */
+const today=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+let days=store.get('gz-days',{}),goal=store.get('gz-goal',15),gameOn=false;
+// practice time: counts only while you are actually playing (mic on, a game, the metronome, a video you follow)
+setInterval(()=>{if(document.hidden)return;const v=$('#trVid');const busy=listeners.size>0||gameOn||(typeof playing!=='undefined'&&playing)||(v&&!v.paused);
+ if(!busy)return;const k=today();days[k]=(days[k]||0)+5;store.set('gz-days',days);if(location.hash==='#luyen')renderToday()},5000);
+function streak(){let n=0;const d=new Date();if((days[today(d)]||0)<300)d.setDate(d.getDate()-1);
+ while((days[today(d)]||0)>=300){n++;d.setDate(d.getDate()-1)}return n}
+function renderToday(){const min=Math.floor((days[today()]||0)/60),st=streak(),pc=Math.min(100,min/goal*100);
+ const wk=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);wk.push({l:'CN T2 T3 T4 T5 T6 T7'.split(' ')[d.getDay()],m:Math.floor((days[today(d)]||0)/60),t:i===0})}
+ const mx=Math.max(goal,...wk.map(w=>w.m));
+ $('#lyToday').innerHTML=`<div class="stats"><div><b>${st}</b><small>ngày liên tiếp</small></div><div><b>${min}</b><small>phút hôm nay</small></div><div><b>${wk.reduce((a,w)=>a+w.m,0)}</b><small>phút 7 ngày</small></div></div>
+ <div class="prog" style="margin:10px 0 4px"><i style="width:${pc}%"></i></div><p class="msg">${min>=goal?'Đã đạt mục tiêu hôm nay. Tuyệt vời!':`Còn ${goal-min} phút nữa là đạt mục tiêu ${goal} phút.`} Mỗi ngày tập từ 5 phút trở lên thì chuỗi ngày được giữ.</p>
+ <div class="week">${wk.map(w=>`<div class="${w.t?'t':''}"><i style="height:${Math.max(3,w.m/mx*64)}px;${w.m>=goal?'background:#2E8B57':''}"></i><small>${w.l}</small></div>`).join('')}</div>`}
+$('#lyGoal').innerHTML=[5,10,15,20,30,45].map(m=>`<option value="${m}" ${m===goal?'selected':''}>${m} phút/ngày</option>`).join('');
+$('#lyGoal').onchange=e=>{goal=+e.target.value;store.set('gz-goal',goal);renderToday()};
+$('#lySeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('#lySeg').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
+ document.querySelectorAll('.lypane').forEach(p=>p.classList.toggle('hide',p.id!=='ly-'+b.dataset.v));stopGames()});
+function stopGames(){if(cg.timer)cgEnd(true);if(fq.timer)fqEnd(true)}
+
+/* one-minute chord changes */
+const cg={a:'C',b:'G',timer:0};
+const chOpts=sel=>CHORDS.map(c=>`<option ${c.n===sel?'selected':''}>${c.n}</option>`).join('');
+$('#cgA').innerHTML=chOpts('C');$('#cgB').innerHTML=chOpts('G');
+const cgKey=()=>[cg.a,cg.b].sort().join('-'),cgRec=()=>store.get('gz-cg',{});
+function cgShow(){const r=cgRec()[cgKey()];$('#cgBest').textContent=r?`Kỷ lục ${cg.a} ↔ ${cg.b}: ${r} lần/phút.`:'Chưa có kỷ lục cho cặp này.';
+ $('#cgDg').innerHTML=[cg.a,cg.b].map(n=>`<span class="chd">${diagram(CHORDS.find(c=>c.n===n))}</span>`).join('')}
+$('#cgA').onchange=e=>{cg.a=e.target.value;cgShow()};$('#cgB').onchange=e=>{cg.b=e.target.value;cgShow()};
+function cgFeed(fr){if(!cg.run)return false;const want=cg.n%2?cg.b:cg.a;
+ if(fr.ch&&fr.ch.sc>.7&&baseCh(fr.ch.name)===baseCh(want)){if(++cg.st>=3){cg.n++;cg.st=0;return true}}else if(fr.ch||fr.p)cg.st=0;return false}
+function cgDraw(){const want=cg.n%2?cg.b:cg.a;$('#cgNow').innerHTML=`<small>Đánh</small><b>${want}</b><span>${cg.n} lần đổi · còn ${Math.max(0,Math.ceil(cg.left))} giây</span>`}
+const cgL=fr=>{if(cgFeed(fr)){const t=$('#cgNow');t.classList.add('ok');setTimeout(()=>t.classList.remove('ok'),300);cgDraw()}};
+async function cgStart(){if(cg.timer){cgEnd(true);return}listeners.add(cgL);const ok=await micStart();
+ if(!ok){listeners.delete(cgL);$('#cgMsg').innerHTML='Không mở được micro ở đây. Hãy bấm <b>Ghi âm để chấm</b>: ghi lại 1 phút bạn đổi qua lại hai hợp âm.';return}
+ Object.assign(cg,{n:0,st:0,left:63,run:false});gameOn=true;$('#cgGo').textContent='Dừng';$('#cgMsg').textContent='Chuẩn bị…';
+ const t0=performance.now();cg.timer=setInterval(()=>{const el=(performance.now()-t0)/1000;if(el<3){$('#cgNow').innerHTML=`<small>Bắt đầu sau</small><b>${3-Math.floor(el)}</b>`;return}
+  cg.run=true;cg.left=63-el;if(cg.left<=0)cgEnd();else{cgDraw();$('#cgMsg').textContent='Đổi qua lại liên tục, mỗi lần app nghe đúng hợp âm thì tính một lần.'}},200)}
+function cgEnd(cancel){clearInterval(cg.timer);cg.timer=0;cg.run=false;gameOn=false;listeners.delete(cgL);micMaybeStop();$('#cgGo').textContent='Bắt đầu 1 phút';
+ if(cancel){$('#cgMsg').textContent='Đã dừng.';return}cgResult(cg.n)}
+function cgResult(n){const rec=cgRec(),k=cgKey(),old=rec[k]||0;if(n>old){rec[k]=n;store.set('gz-cg',rec)}
+ $('#cgNow').innerHTML=`<small>Kết quả</small><b>${n}</b><span>lần đổi trong 1 phút</span>`;
+ $('#cgMsg').textContent=n>old&&old?`Kỷ lục mới! Hơn lần trước ${n-old} lần.`:n>=30?'Rất tốt! Từ 30 lần/phút là bạn đổi hợp âm đủ nhanh để đệm hát.':n>=15?'Khá rồi. Tập mỗi ngày, cố đạt 30 lần/phút.':'Cứ chậm mà chắc: bấm đúng trước, nhanh sau. Thử dùng ngón neo (xem bài “Đổi hợp âm không bị ngắt”).';cgShow()}
+$('#cgGo').onclick=cgStart;
+$('#cgRec').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;$('#cgMsg').textContent='Đang chấm bản ghi…';
+ try{const {frames}=await analyzeFile(f,p=>$('#cgMsg').textContent=`Đang chấm… ${Math.round(p*100)}%`);Object.assign(cg,{n:0,st:0,run:true});
+  const t0=frames.find(x=>x.ch&&x.ch.sc>.7);const lim=t0?t0.t+60:0;for(const fr of frames){if(fr.t>lim)break;cgFeed({...fr})}cg.run=false;cgResult(cg.n)}
+ catch(err){$('#cgMsg').textContent='Không đọc được bản ghi này.'}};
+cgShow();
+
+/* fretboard quiz */
+const fq={timer:0,score:0,miss:0,q:null,range:'65'};
+function fqNext(){const ss=fq.range==='65'?[6,5]:fq.range==='low'?[6,5,4]:[1,2,3,4,5,6];let q;
+ do{q={s:ss[Math.floor(Math.random()*ss.length)],f:Math.floor(Math.random()*13)}}while(fq.q&&q.s===fq.q.s&&q.f===fq.q.f);fq.q=q;
+ $('#fqBoard').innerHTML=fretSvg([{s:q.s,f:q.f,fill:'#D98A2B',r:13,txt:'?'}],{from:0,to:12,label:'Nốt nào?'})}
+$('#fqKeys').innerHTML=NAMES.map((n,i)=>`<button data-k="${i}">${n}<small>${vn(n)}</small></button>`).join('');
+$('#fqKeys').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b||!fq.timer)return;const m=OPEN[6-fq.q.s].m+fq.q.f,ok=m%12===+b.dataset.k;
+ if(ok){fq.score++;pluck(mf(m),0,1,.4)}else{fq.miss++;$('#fqMsg').textContent=`Chưa đúng: dây ${fq.q.s} phím ${fq.q.f} là ${NAMES[m%12]} (${vn(NAMES[m%12])}).`}
+ b.classList.add(ok?'right':'wrong');setTimeout(()=>b.classList.remove('right','wrong'),300);if(ok)$('#fqMsg').textContent='';fqNext();fqDraw()});
+function fqDraw(){$('#fqScore').textContent=`${fq.score} đúng · ${fq.miss} sai · còn ${Math.max(0,Math.ceil(fq.left))} giây`}
+$('#fqRange').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;fq.range=b.dataset.v;$('#fqRange').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));fqBest()});
+const fqBest=()=>{const r=store.get('gz-fq',{})[fq.range];$('#fqBest').textContent=r?`Kỷ lục: ${r} nốt đúng trong 1 phút.`:'Chưa có kỷ lục.'};
+$('#fqGo').onclick=()=>{if(fq.timer){fqEnd(true);return}Object.assign(fq,{score:0,miss:0,left:60,q:null});gameOn=true;fqNext();$('#fqGo').textContent='Dừng';
+ const t0=performance.now();fq.timer=setInterval(()=>{fq.left=60-(performance.now()-t0)/1000;if(fq.left<=0)fqEnd();else fqDraw()},250)};
+function fqEnd(cancel){clearInterval(fq.timer);fq.timer=0;gameOn=false;$('#fqGo').textContent='Bắt đầu 1 phút';if(cancel)return;
+ const r=store.get('gz-fq',{}),old=r[fq.range]||0;if(fq.score>old){r[fq.range]=fq.score;store.set('gz-fq',r)}
+ $('#fqMsg').textContent=`Hết giờ! ${fq.score} nốt đúng, ${fq.miss} sai.${fq.score>old?' Kỷ lục mới!':''} Mẹo: nhớ các mốc E F G A B C D trên dây 6 ở phím 0 1 3 5 7 8 10, phím 12 lặp lại phím 0.`;fqBest();fqDraw()}
+fqBest();$('#fqBoard').innerHTML=fretSvg([],{from:0,to:12,label:'Cần đàn'});
+
+/* ear training */
+const EAR={chord:{n:'Trưởng hay thứ',opts:['Trưởng (vui)','Thứ (buồn)','Hợp âm 7'],gen(){const r=Math.floor(Math.random()*12),k=Math.floor(Math.random()*3);return{a:k,play:()=>{const iv=[[0,4,7,12],[0,3,7,12],[0,4,7,10]][k],b=48+r;iv.forEach((x,i)=>pluck(mf(b+x),i*.12,2,.4));iv.forEach(x=>pluck(mf(b+x),.9,2,.3))}}}},
+ int:{n:'Quãng',opts:['Nửa cung','Một cung','Quãng 3 thứ','Quãng 3 trưởng','Quãng 4','Quãng 5','Quãng 8'],gen(){const st=[1,2,3,4,5,7,12],k=Math.floor(Math.random()*st.length),b=50+Math.floor(Math.random()*10);return{a:k,play:()=>{pluck(mf(b),0,1.4,.45);pluck(mf(b+st[k]),.7,1.4,.45)}}}},
+ str:{n:'Dây buông nào',opts:['Dây 6 (E)','Dây 5 (A)','Dây 4 (D)','Dây 3 (G)','Dây 2 (B)','Dây 1 (E)'],gen(){const k=Math.floor(Math.random()*6);return{a:k,play:()=>{pluck(mf(OPEN[k].m),0,1.8,.5)}}}}};
+const ear={mode:'chord',i:0,ok:0,q:null,ans:false};
+$('#earSeg').innerHTML=Object.entries(EAR).map(([k,v],i)=>`<button data-v="${k}" class="${i?'':'on'}">${v.n}</button>`).join('');
+$('#earSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;ear.mode=b.dataset.v;$('#earSeg').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));earReset()});
+function earReset(){Object.assign(ear,{i:0,ok:0,q:null});$('#earOpts').innerHTML='';$('#earMsg').textContent='Bấm “Câu đầu tiên” để nghe. Mỗi lượt 10 câu.';$('#earGo').textContent='Câu đầu tiên';$('#earAgain').disabled=true}
+function earAsk(){if(ear.i>=10){const r=store.get('gz-ear',{}),old=r[ear.mode]||0;if(ear.ok>old){r[ear.mode]=ear.ok;store.set('gz-ear',r)}
+  $('#earMsg').textContent=`Xong lượt: đúng ${ear.ok}/10.${ear.ok>old?' Kỷ lục mới!':''} ${ear.ok>=8?'Tai bạn rất tốt!':'Nghe lại nhiều lần, so sánh, rồi thử lượt mới.'}`;$('#earGo').textContent='Lượt mới';ear.i=0;ear.ok=0;$('#earOpts').innerHTML='';$('#earAgain').disabled=true;return}
+ const M=EAR[ear.mode];ear.q=M.gen();ear.ans=false;ear.q.play();$('#earAgain').disabled=false;$('#earGo').textContent='Câu tiếp';
+ $('#earOpts').innerHTML=M.opts.map((o,i)=>`<button data-a="${i}">${o}</button>`).join('');$('#earMsg').textContent=`Câu ${ear.i+1}/10 · đúng ${ear.ok}. Đây là gì?`}
+$('#earOpts').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||ear.ans)return;ear.ans=true;const ok=+b.dataset.a===ear.q.a;if(ok)ear.ok++;
+ b.classList.add(ok?'right':'wrong');if(!ok)$('#earOpts').querySelector(`[data-a="${ear.q.a}"]`).classList.add('right');ear.i++;
+ $('#earMsg').textContent=(ok?'Đúng! ':'Chưa đúng. ')+`Đã làm ${ear.i}/10, đúng ${ear.ok}.`+(ear.i<10?' Bấm “Câu tiếp”.':' Bấm “Câu tiếp” để xem kết quả.')});
+$('#earGo').onclick=()=>{gameOn=true;setTimeout(()=>gameOn=false,8000);earAsk()};$('#earAgain').onclick=()=>ear.q&&ear.q.play();earReset();
+
+/* chord finder: tap the frets, get the name */
+const CFT=[['',[0,4,7],'trưởng'],['m',[0,3,7],'thứ'],['7',[0,4,7,10],'7'],['maj7',[0,4,7,11],'trưởng 7 trưởng'],['m7',[0,3,7,10],'thứ 7'],['sus4',[0,5,7],'sus4 (treo bậc 4)'],['sus2',[0,2,7],'sus2 (treo bậc 2)'],
+ ['dim',[0,3,6],'giảm'],['aug',[0,4,8],'tăng'],['6',[0,4,7,9],'6'],['m6',[0,3,7,9],'thứ 6'],['add9',[0,2,4,7],'thêm bậc 9'],['9',[0,2,4,7,10],'9'],['m7b5',[0,3,6,10],'nửa giảm'],['dim7',[0,3,6,9],'giảm 7'],['5',[0,7],'power chord (chỉ gốc và bậc 5)']];
+let cf=['x',3,2,0,1,0];// string 6..1
+function cfName(){const ms=cf.map((v,i)=>v==='x'?null:OPEN[i].m+v).filter(v=>v!=null);if(ms.length<2)return null;
+ const pcs=[...new Set(ms.map(m=>m%12))],bass=Math.min(...ms)%12,out=[];
+ for(const r of pcs)for(const [suf,iv,vnN] of CFT){const set=iv.map(x=>(r+x)%12);
+  const exact=set.length===pcs.length&&set.every(p=>pcs.includes(p)),no5=!exact&&iv.length>=4&&!/6/.test(suf)&&pcs.length===iv.length-1&&pcs.every(p=>set.includes(p))&&!pcs.includes((r+7)%12);
+  if(exact||no5)out.push({n:NAMES[r]+suf+(r===bass?'':'/'+NAMES[bass]),vn:vn(NAMES[r])+' '+vnN,sc:(exact?2:1)+(r===bass?1:0)+(iv.length<=3?.3:0)})}
+ out.sort((a,b)=>b.sc-a.sc);return{list:out,notes:pcs.map(p=>NAMES[p])}}
+function cfRender(){let h='<div class="cfg"><div class="cfh"><span></span><span>×/○</span>'+[1,2,3,4,5,6,7].map(f=>`<span>${f}</span>`).join('')+'</div>';
+ for(let s=1;s<=6;s++){const i=6-s,v=cf[i];h+=`<div class="cfr"><span class="lab">${s} · ${OPEN[i].n}</span><button data-s="${i}" data-f="o" class="${v==='x'?'x':v===0?'on':''}">${v==='x'?'×':'○'}</button>`+
+  [1,2,3,4,5,6,7].map(f=>`<button data-s="${i}" data-f="${f}" class="${v===f?'on':''}" aria-label="Dây ${s} phím ${f}"></button>`).join('')+'</div>'}
+ $('#cfGrid').innerHTML=h+'</div>';const r=cfName(),sh=cf.map(v=>v==='x'?'x':v).join('');
+ $('#cfOut').innerHTML=!r?'<p class="msg">Chọn ít nhất 2 dây.</p>':r.list.length?`<b class="cfn">${r.list[0].n}</b><span>${r.list[0].vn} · ${sh}</span><small>Nốt: ${r.notes.join(' ')}${r.list.length>1?' · Cũng có thể gọi: '+r.list.slice(1,4).map(x=>x.n).join(', '):''}</small>`
+  :`<b class="cfn">?</b><span>Chưa có tên quen thuộc · ${sh}</span><small>Nốt: ${r.notes.join(' ')}</small>`}
+$('#cfGrid').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;const i=+b.dataset.s,f=b.dataset.f;
+ cf[i]=f==='o'?(cf[i]===0?'x':0):(cf[i]===+f?0:+f);cfRender();if(cf[i]!=='x')pluck(mf(OPEN[i].m+cf[i]),0,1.2,.4)});
+$('#cfPlay').onclick=()=>strumAt({s:cf.map(v=>v==='x'?'x':String(v)).join('')},0,false,.32);
+$('#cfClear').onclick=()=>{cf=['x','x','x','x','x','x'];cfRender()};
+$('#cfLoad').innerHTML='<option value="">Nạp thế có sẵn…</option>'+CHORDS.map(c=>`<option>${c.n}</option>`).join('');
+$('#cfLoad').onchange=e=>{const c=CHORDS.find(x=>x.n===e.target.value);if(c){cf=c.s.split('').map(v=>v==='x'?'x':+v);cfRender()}e.target.value=''};
+cfRender();renderToday();
 
 /* ---------- auto-update (Android app) ---------- */
 try{localStorage.setItem('gz-try','0')}catch(e){}// this copy started fine
