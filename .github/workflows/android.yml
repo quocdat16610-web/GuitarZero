@@ -27,6 +27,11 @@ jobs:
         run: npm ci
       - name: Copy web app into Android project
         run: npx cap sync android
+      - name: Signing key from secret
+        env:
+          GZ_KEYSTORE_B64: ${{ secrets.GZ_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$GZ_KEYSTORE_B64" ]; then echo "$GZ_KEYSTORE_B64" | base64 -d > android/app/guitarzero.keystore; echo "Signing with the fixed Guitar Zero key"; else echo "::warning::GZ_KEYSTORE_B64 secret is missing: APK is signed with a random debug key and cannot install over the previous build"; fi
       - name: Build debug APK
         run: |
           chmod +x android/gradlew

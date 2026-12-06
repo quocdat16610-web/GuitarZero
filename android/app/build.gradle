@@ -13,8 +13,9 @@ android {
     defaultConfig {
         applicationId "vn.guitarzero.app"
         minSdkVersion rootProject.ext.minSdkVersion
-        versionCode 1
-        versionName "1.0"
+        // every CI build gets a higher versionCode so Android installs it over the previous one
+        versionCode((System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInteger())
+        versionName "1." + (System.getenv("GITHUB_RUN_NUMBER") ?: "0")
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -22,8 +23,23 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    // one fixed signing key for every build: Android refuses to update an app whose signature changed
+    // the keystore is written from the GZ_KEYSTORE_B64 repository secret in CI and is never committed
+    def gzKey = file('guitarzero.keystore')
+    signingConfigs {
+        gz {
+            storeFile gzKey
+            storePassword 'guitarzero'
+            keyAlias 'guitarzero'
+            keyPassword 'guitarzero'
+        }
+    }
     buildTypes {
+        debug {
+            if (gzKey.exists()) signingConfig signingConfigs.gz
+        }
         release {
+            if (gzKey.exists()) signingConfig signingConfigs.gz
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
