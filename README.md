@@ -20,6 +20,7 @@ App học guitar từ số 0 bằng tiếng Việt.
   - Tay phải: đoán kiểu quạt (X = xuống, L = lên) và tốc độ BPM, so với thư viện điệu, bấm một nút để tập điệu đó.
   - Lời bài hát: dán lời, chạm theo video để đồng bộ, hợp âm hiện trên đúng chữ (kiểu [Am]lời).
   - Capo, gợi ý capo, sửa hợp âm sai, xoá nốt thừa; hợp âm app chưa chắc có viền đứt.
+- **Chấm chi tiết** (Chơi theo và bài hát): app bắt đúng khoảnh khắc bạn gảy (chính xác đến vài phần nghìn giây, không làm tròn theo khung 50 ms), biết dây nào trong hợp âm không kêu, dây trầm nào bị quạt thừa, và đàn đang lệch bao nhiêu cent. Cuối mỗi lượt có 4 thang điểm (Đúng nốt, Đúng lúc, Đều tay, Tiếng sạch) và 1–2 gợi ý sửa cụ thể, kèm nút mở Lên dây hoặc trò Đổi hợp âm đúng cặp bạn đổi chậm. Nút **⏱ Đo độ trễ** phát 8 tiếng click và đo độ trễ loa → micro của máy để chấm Đúng lúc chuẩn hơn.
 - **Nghe**: lên dây, nhận nốt và hợp âm.
 - **Điệu**: 22 điệu quạt và rải có đàn mẫu.
 
