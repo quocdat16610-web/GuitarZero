@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <script>
-var GZ_VER=2026120601;
+var GZ_VER=2026120602;
 // auto-update: a newer copy of this page downloaded from GitHub runs instead of the bundled one
 (function(){try{var o=JSON.parse(localStorage.getItem('gz-code')||'null');if(!o||!(o.v>GZ_VER))return;
  var n=+localStorage.getItem('gz-try')||0;if(n>=3){localStorage.setItem('gz-bad',o.v);localStorage.removeItem('gz-code');localStorage.setItem('gz-try','0');return}// it kept failing: back to the bundled copy
@@ -222,6 +222,17 @@ nav a{font-size:10.5px!important}
 .cfr button{min-height:38px;padding:0;border-radius:8px;background:#4A2F21;border:1px solid #6D4A34;color:var(--pearl);font-weight:800;background-image:linear-gradient(#D9C9A5,#D9C9A5);background-size:100% 2px;background-position:center;background-repeat:no-repeat}
 .cfr button.on{background:var(--brass);color:#24170F}.cfr button.x{color:#BCA996}
 .cfo{display:flex;flex-direction:column;gap:2px;margin:6px 0 10px}.cfn{font-size:40px;line-height:1.1}.cfo span{font-weight:600}.cfo small{color:var(--soft)}
+#lySeg button[data-v=pa]{grid-column:1/-1}
+#paCv{width:100%;height:236px;display:block;border-radius:14px;margin:8px 0}
+.palist{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.pasong{text-align:left;display:flex;flex-direction:column;gap:2px;padding:10px 12px;min-height:96px;border-radius:16px}
+.pasong b{font-size:16px;line-height:1.2}.pasong small{color:var(--soft);font-weight:400}
+.lv{align-self:flex-start;font-size:11px;font-weight:800;border-radius:999px;padding:2px 8px;background:var(--bg)}
+.lv1{background:#DDEFD9;color:#24502E}.lv2{background:#F6E2BF;color:#6B4510}.lv3{background:#F3D0C4;color:#7A2A12}.lv0{background:#E3DDF3;color:#3E2C6E}
+.stars{color:var(--brass)!important;font-weight:800!important;letter-spacing:1px}.stars.big{font-size:40px;display:block;text-align:center}
+.panext{padding:4px}.heardp{font-size:13px!important;color:#BCA996!important}
+.pares{background:#22140D;border-radius:16px;padding:14px;margin-top:10px}.pares .stats small{color:#D8C7B2}.pares .stats b{color:#fff}
+.dkb{background:#4A2F21!important;color:var(--pearl)!important;border-color:#6D4A34!important}
 .hide{display:none!important}
 @media (prefers-reduced-motion:reduce){.needle i{transition:none}}
 </style>
@@ -289,7 +300,7 @@ nav a{font-size:10.5px!important}
   <label class="btn hide" for="trRepick" id="trRepickL">Chọn lại video để phát kèm</label><input id="trRepick" type="file" accept="video/*,audio/*" class="hide"></div>
  </div>
  <div class="card"><div class="row" style="justify-content:space-between"><h3 id="trTitle">Bản chép</h3>
-  <div class="row" style="gap:6px"><button id="trEditBtn">Sửa</button><button id="trCopy">Sao chép văn bản</button><button id="trPractice">Luyện với micro</button></div></div>
+  <div class="row" style="gap:6px"><button id="trEditBtn">Sửa</button><button id="trCopy">Sao chép văn bản</button><button id="trPractice">Luyện với micro</button><button id="trPlay" class="primary">Chơi theo</button></div></div>
   <p class="msg" id="trInfo"></p>
   <div class="row" style="gap:8px"><select id="trCapo" aria-label="Capo"></select><span class="msg" id="trCapoHint"></span></div>
   <div class="seg" id="trViewSeg" style="margin-top:10px"><button data-v="sheet" class="on">Hợp âm &amp; tab</button><button data-v="lyr">Lời + hợp âm</button></div>
@@ -312,8 +323,24 @@ nav a{font-size:10.5px!important}
 <p class="sub">Giữ chuỗi ngày tập, chơi các trò luyện ngón, luyện tai và tra tên hợp âm.</p>
 <div class="card"><div class="row" style="justify-content:space-between"><h3>Hôm nay</h3><select id="lyGoal" aria-label="Mục tiêu mỗi ngày" style="width:auto;flex:none"></select></div><div id="lyToday"></div>
  <p class="msg">Thời gian chỉ được tính khi bạn đang tập thật: bật micro, chơi trò luyện, chạy máy đếm nhịp hoặc phát video Chép bài.</p></div>
-<div class="seg" id="lySeg" style="margin-bottom:12px"><button data-v="cg" class="on">Đổi hợp âm</button><button data-v="fq">Nhớ cần đàn</button><button data-v="ear">Luyện tai</button><button data-v="cf">Tìm tên hợp âm</button></div>
-<div class="lypane chal" id="ly-cg"><h3>Đổi hợp âm 1 phút</h3><p class="msg" style="color:#E5D6C3">Chọn hai hợp âm, bấm bắt đầu rồi đổi qua lại liên tục. App nghe qua micro và đếm số lần bạn đổi đúng. Đây là cách luyện đổi hợp âm nhanh nhất.</p>
+<div class="seg" id="lySeg" style="margin-bottom:12px"><button data-v="pa" class="on">▶ Chơi theo bài</button><button data-v="cg">Đổi hợp âm</button><button data-v="fq">Nhớ cần đàn</button><button data-v="ear">Luyện tai</button><button data-v="cf">Tìm tên hợp âm</button></div>
+<div class="lypane" id="ly-pa">
+ <div id="paPick" class="card"><h3>Chơi theo bài</h3><p class="msg">Nốt và hợp âm chạy trên 6 dây từ phải sang trái. Đánh đúng lúc nó chạm vạch cam, app nghe qua micro và chấm điểm. Số trên nốt là phím cần bấm, làn trên cùng là dây 1.</p>
+  <div class="palist" id="paList"></div></div>
+ <div id="paGame" class="chal hide">
+  <div class="row" style="justify-content:space-between;gap:8px"><button id="paBack" class="dkb">← Chọn bài</button><span id="paScore" class="msg" style="color:#E5D6C3"></span></div>
+  <h3 id="paTitle" style="margin:8px 0 2px"></h3><p class="msg" id="paDesc" style="color:#D8C7B2;margin-top:0"></p>
+  <canvas id="paCv" aria-label="Làn nốt chạy"></canvas>
+  <div class="now panext"><div><small>Tiếp theo</small><b id="paNow">–</b><span id="paSub"></span><span id="paHeard" class="heardp"></span></div><div id="paDg" class="chd"></div></div>
+  <div class="row" style="gap:6px"><div class="seg dk" id="paMode"><button data-v="score" class="on">Chấm điểm</button><button data-v="wait">Chờ tôi</button><button data-v="demo">Xem mẫu</button></div></div>
+  <div class="row" style="gap:6px;margin-top:6px"><span class="msg" style="color:#D8C7B2">Tốc độ</span><div class="seg dk" id="paSpeed"><button data-v=".5">50%</button><button data-v=".75">75%</button><button data-v="1" class="on">100%</button></div>
+   <label class="msg" style="color:#D8C7B2"><input type="checkbox" id="paClick" checked> Máy đếm nhịp</label></div>
+  <div class="row" style="margin-top:10px"><button class="primary" id="paGo">Bắt đầu</button><button id="paRestart" class="dkb">Chơi lại từ đầu</button></div>
+  <p class="msg" id="paMsg" style="color:#E5D6C3">Mẹo: lần đầu hãy chọn Xem mẫu, sau đó Chờ tôi, cuối cùng Chấm điểm.</p>
+  <div id="paRes"></div>
+ </div>
+</div>
+<div class="lypane chal hide" id="ly-cg"><h3>Đổi hợp âm 1 phút</h3><p class="msg" style="color:#E5D6C3">Chọn hai hợp âm, bấm bắt đầu rồi đổi qua lại liên tục. App nghe qua micro và đếm số lần bạn đổi đúng. Đây là cách luyện đổi hợp âm nhanh nhất.</p>
  <div class="row" style="gap:8px"><select id="cgA" aria-label="Hợp âm thứ nhất" style="width:auto;flex:none"></select><span>↔</span><select id="cgB" aria-label="Hợp âm thứ hai" style="width:auto;flex:none"></select></div>
  <div class="cgdg" id="cgDg"></div>
  <div class="target bigt" id="cgNow"><small>Sẵn sàng</small><b>–</b></div>
@@ -1448,7 +1475,7 @@ $('#lyGoal').innerHTML=[5,10,15,20,30,45].map(m=>`<option value="${m}" ${m===goa
 $('#lyGoal').onchange=e=>{goal=+e.target.value;store.set('gz-goal',goal);renderToday()};
 $('#lySeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('#lySeg').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
  document.querySelectorAll('.lypane').forEach(p=>p.classList.toggle('hide',p.id!=='ly-'+b.dataset.v));stopGames()});
-function stopGames(){if(cg.timer)cgEnd(true);if(fq.timer)fqEnd(true)}
+function stopGames(){paStop();if(cg.timer)cgEnd(true);if(fq.timer)fqEnd(true)}
 
 /* one-minute chord changes */
 const cg={a:'C',b:'G',timer:0};
@@ -1538,6 +1565,116 @@ $('#cfClear').onclick=()=>{cf=['x','x','x','x','x','x'];cfRender()};
 $('#cfLoad').innerHTML='<option value="">Nạp thế có sẵn…</option>'+CHORDS.map(c=>`<option>${c.n}</option>`).join('');
 $('#cfLoad').onchange=e=>{const c=CHORDS.find(x=>x.n===e.target.value);if(c){cf=c.s.split('').map(v=>v==='x'?'x':+v);cfRender()}e.target.value=''};
 cfRender();renderToday();
+
+/* ---------- play-along: notes scroll to the line, the mic scores you ---------- */
+// seq('5.3 4.0:2 Am:4 -:1'): string.fret or chord name, ':beats' (default 1), '-' is a rest
+function seq(str,def=1){let b=0;const ev=[];str.trim().split(/\s+/).forEach(tok=>{const [a,dd]=tok.split(':');const d=dd?+dd:def;
+ if(a!=='-'){if(/^\d\.\d+$/.test(a)){const [s,f]=a.split('.').map(Number);ev.push({b,k:'n',s,f,d})}else ev.push({b,k:'c',c:a,d})}b+=d});return ev}
+const rep=(a,n)=>Array(n).fill(a).join(' ');
+const BA='5.0:.5 4.2:.5 5.0:.5 4.4:.5 5.0:.5 4.2:.5 5.0:.5 4.4:.5',BD='4.0:.5 3.2:.5 4.0:.5 3.4:.5 4.0:.5 3.2:.5 4.0:.5 3.4:.5',BE='6.0:.5 5.2:.5 6.0:.5 5.4:.5 6.0:.5 5.2:.5 6.0:.5 5.4:.5';
+const PSONGS=[
+{id:'open',n:'Dây buông',lv:1,bpm:60,d:'Gảy lần lượt 6 dây buông, đi xuống rồi đi lên. Bài làm quen với cách chơi theo.',ev:seq('6.0 5.0 4.0 3.0 2.0 1.0 2.0 3.0 4.0 5.0 6.0:2')},
+{id:'emam',n:'Em và Am',lv:1,bpm:70,d:'Mỗi ô nhịp quạt một lần, đổi qua lại Em và Am.',ev:seq(rep('Em:4 Am:4',4))},
+{id:'domi',n:'Đô Rê Mi',lv:1,bpm:70,d:'Gam Đô trưởng đi lên rồi đi xuống.',ev:seq('5.3 4.0 4.2 4.3 3.0 3.2 2.0 2.1:2 2.0 3.2 3.0 4.3 4.2 4.0 5.3:2')},
+{id:'twinkle',n:'Ngôi sao lấp lánh',lv:1,bpm:90,d:'Giai điệu dân gian Pháp (Twinkle Twinkle Little Star), chỉ dùng 3 dây.',ev:seq('5.3 5.3 3.0 3.0 3.2 3.2 3.0:2 4.3 4.3 4.2 4.2 4.0 4.0 5.3:2 3.0 3.0 4.3 4.3 4.2 4.2 4.0:2 3.0 3.0 4.3 4.3 4.2 4.2 4.0:2 5.3 5.3 3.0 3.0 3.2 3.2 3.0:2 4.3 4.3 4.2 4.2 4.0 4.0 5.3:2')},
+{id:'gdemc',n:'Vòng G D Em C',lv:2,bpm:75,d:'Vòng hợp âm không cần chặn. Quạt ở phách 1 và 3.',ev:seq(rep('G:2 G:2 D:2 D:2 Em:2 Em:2 C:2 C:2',2)+' G:4')},
+{id:'jacques',n:'Kìa con bướm vàng',lv:2,bpm:90,d:'Giai điệu dân gian quen thuộc (Frère Jacques). Có các nốt nhanh nửa phách.',ev:seq('5.3 4.0 4.2 5.3 5.3 4.0 4.2 5.3 4.2 4.3 3.0:2 4.2 4.3 3.0:2 3.0:.5 3.2:.5 3.0:.5 4.3:.5 4.2 5.3 3.0:.5 3.2:.5 3.0:.5 4.3:.5 4.2 5.3 5.3 6.3 5.3:2 5.3 6.3 5.3:2')},
+{id:'ode',n:'Khúc hoan ca',lv:2,bpm:100,d:'Giai điệu “Ode to Joy” của Beethoven.',ev:seq('4.2 4.2 4.3 3.0 3.0 4.3 4.2 4.0 5.3 5.3 4.0 4.2 4.2:1.5 4.0:.5 4.0:2 4.2 4.2 4.3 3.0 3.0 4.3 4.2 4.0 5.3 5.3 4.0 4.2 4.0:1.5 5.3:.5 5.3:2')},
+{id:'cgamf',n:'Vòng C G Am F',lv:3,bpm:80,d:'Vòng hợp âm phổ biến nhất, có hợp âm chặn F. Mỗi phách quạt một cái.',ev:seq(rep('C C C C G G G G Am Am Am Am F F F F',2)+' C:4')},
+{id:'pent',n:'Câu solo ngũ cung',lv:3,bpm:80,d:'Câu nhạc ngũ cung La thứ ở thế phím 5.',ev:seq('6.5 6.8 5.5 5.7 4.5:.5 4.7:.5 4.5 5.7 5.5:2 4.5 4.7 3.5 3.7 2.5:.5 2.8:.5 2.5 3.7 3.5:2 2.5 3.7 3.5 4.7 4.5 5.7 5.5 6.8 6.5:4')},
+{id:'boogie',n:'Riff boogie giọng La',lv:3,bpm:70,d:'Riff blues kiểu boogie trên dây trầm, đi hết vòng 12 ô nhịp.',ev:seq([BA,BA,BA,BA,BD,BD,BA,BA,BE,BD,BA,BE].join(' ')+' 5.0:4')}];
+const LV=['Bài đã chép','Dễ','Vừa','Khó'];
+const pa={song:null,ev:[],speed:1,mode:'score',click:true,state:'idle',t:0,last:0,raf:0,rh:[],att:0,used:0,fb:null};
+const PA_LAT={n:.13,c:.3},PA_BEF=.3,paAfter=e=>e.k==='c'?.6:.42;
+const paKey=s=>s.id+'@'+pa.speed;
+function paBest(s){return store.get('gz-pa',{})[s.id]}
+function paList(){const lib=libLoad();const best=s=>{const b=paBest(s);return b?`<small class="stars">${'★'.repeat(b.st)}${'☆'.repeat(3-b.st)} ${b.acc}%</small>`:'<small>Chưa chơi</small>'};
+ $('#paList').innerHTML=PSONGS.map((s,i)=>`<button class="pasong" data-i="${i}"><span class="lv lv${s.lv}">${LV[s.lv]}</span><b>${s.n}</b><small>${s.bpm} BPM · ${s.ev.length} ${s.ev.every(e=>e.k==='c')?'hợp âm':'nốt'}</small>${best(s)}</button>`).join('')+
+  (lib.length?`<p class="msg" style="grid-column:1/-1;margin-top:10px">Từ bài bạn đã chép:</p>`+lib.slice(0,8).map(s=>`<button class="pasong" data-sh="${s.id}"><span class="lv lv0">${LV[0]}</span><b></b><small>${fmt(s.dur)} · ${s.chords.length} hợp âm · ${s.notes.filter(n=>n.s).length} nốt</small>${best({id:'sh'+s.id})}</button>`).join(''):'');
+ $('#paList').querySelectorAll('[data-sh] b').forEach(el=>{el.textContent=lib.find(s=>s.id===+el.parentNode.dataset.sh).name})}
+function sheetSong(sh){const cp=sh.capo||0;const ev=[...sh.chords.map(c=>({t:c.t,k:'c',c:c.n,label:transpose(c.n,-cp),dur:Math.max(.5,c.e-c.t)})),
+ ...sh.notes.filter(n=>n.s).map(n=>({t:n.t,k:'n',s:n.s,f:n.f,fd:n.f-cp,dur:Math.max(.2,n.e-n.t)}))].sort((a,b)=>a.t-b.t);
+ const t0=Math.max(0,(ev[0]?ev[0].t:0)-2);ev.forEach(e=>e.t-=t0);return{id:'sh'+sh.id,n:sh.name,lv:0,bpm:sh.rhythm?sh.rhythm.bpm:0,d:`Chép từ video${cp?`, capo ${cp}`:''}. Mỗi hợp âm chỉ cần quạt đúng một lần khi nó chạm vạch.`,ev,abs:true}}
+function paOpen(song){paStop();pa.song=song;const sp=song.bpm?60/song.bpm:1;
+ pa.ev=song.ev.map(e=>{const o={...e,t:e.t!=null?e.t:e.b*sp,dur:e.dur!=null?e.dur:(e.d||1)*sp};if(o.k==='n'){o.m=OPEN[6-o.s].m+o.f;if(o.fd==null)o.fd=o.f}else o.label=o.label||o.c;return o});
+ pa.end=Math.max(...pa.ev.map(e=>e.t+Math.min(e.dur,3)))+1;
+ $('#paPick').classList.add('hide');$('#paGame').classList.remove('hide');$('#paTitle').textContent=song.n;$('#paDesc').textContent=song.d;$('#paRes').innerHTML='';
+ paReset();paDraw();paNext();$('#paGame').scrollIntoView({block:'start'})}
+function paReset(){pa.ev.forEach(e=>{delete e.res;delete e.arm});Object.assign(pa,{t:pa.song&&pa.ev.length?Math.min(0,pa.ev[0].t-2):0,state:'idle',score:0,combo:0,maxc:0,used:0,att:0,rh:[],fb:null});paHud()}
+function paHud(){const done=pa.ev.filter(e=>e.res),ok=done.filter(e=>e.res!=='miss').length;
+ $('#paScore').textContent=pa.mode==='demo'?'Xem mẫu':`${pa.score} điểm · chuỗi ${pa.combo} · ${done.length?Math.round(ok/done.length*100):100}%`}
+const paBeat=()=>pa.song.bpm?60/pa.song.bpm:60/90;
+async function paStart(){if(pa.state==='play'||pa.state==='count'){paPause();return}
+ if(pa.state==='done'||pa.state==='idle'&&pa.ev.some(e=>e.res))paReset();
+ if(pa.mode!=='demo'){listeners.add(paL);const ok=await micStart();
+  if(!ok){listeners.delete(paL);$('#paMsg').innerHTML='Không mở được micro ở đây (trong khung xem của Claude micro bị chặn). Hãy dùng app Android, hoặc chọn <b>Xem mẫu</b> để xem bài chạy và nghe đàn mẫu.';return}}
+ ac();if(pa.state==='idle'){pa.cnt=pa.t;pa.t=pa.t-4*paBeat()/1;pa.state='count'}else pa.state='play';
+ pa.last=performance.now()/1000;gameOn=true;$('#paGo').textContent='Tạm dừng';$('#paMsg').textContent=pa.mode==='wait'?'Chế độ Chờ tôi: bài sẽ dừng ở mỗi nốt cho đến khi bạn đánh đúng.':pa.mode==='demo'?'Đang phát mẫu. Nhìn và nghe trước khi tự chơi.':'Đánh đúng lúc nốt chạm vạch cam.';
+ cancelAnimationFrame(pa.raf);pa.raf=requestAnimationFrame(paFrame)}
+function paPause(){pa.state='pause';gameOn=false;listeners.delete(paL);micMaybeStop();$('#paGo').textContent='Tiếp tục'}
+function paStop(){cancelAnimationFrame(pa.raf);if(pa.state==='play'||pa.state==='count')pa.state='pause';gameOn=false;listeners.delete(paL);micMaybeStop();if($('#paGo'))$('#paGo').textContent='Bắt đầu'}
+function playEv(e){if(e.k==='n')pluck(mf(e.m),0,Math.min(2,e.dur+.6),.5);else{const c=CHORDS.find(x=>x.n===e.c)||CHORDS.find(x=>x.n===e.label);if(c)strumAt(c,0)}}
+function paFrame(ts){pa.raf=requestAnimationFrame(paFrame);const now=ts/1000,dt=Math.min(.1,now-pa.last);pa.last=now;
+ if(pa.state!=='play'&&pa.state!=='count'){paDraw();return}
+ let nt=pa.t+dt*pa.speed;
+ if(pa.state==='play'&&pa.mode==='wait'){const e=pa.ev.find(e=>!e.res);if(e&&nt>e.t)nt=Math.max(pa.t,e.t)}
+ // metronome: count-in always, then every beat if switched on
+ const B=paBeat(),k0=Math.floor(pa.t/B+1e-6),k1=Math.floor(nt/B+1e-6);
+ if(k1>k0&&(pa.state==='count'||pa.click&&pa.song.bpm))click(ac().currentTime+.005,pa.state==='count'?true:k1%4===0);
+ pa.t=nt;if(pa.state==='count'&&pa.t>=pa.cnt)pa.state='play';
+ if(pa.state==='play'){
+  pa.ev.forEach(e=>{if(!e.arm&&pa.t>=e.t-PA_BEF)e.arm=now});
+  if(pa.mode==='demo')pa.ev.forEach(e=>{if(!e.res&&pa.t>=e.t){e.res='hit';playEv(e)}});
+  else if(pa.mode==='score')pa.ev.forEach(e=>{if(!e.res&&pa.t-PA_LAT[e.k]*pa.speed>e.t+paAfter(e)){e.res='miss';pa.combo=0;pa.fb={txt:'Trượt',c:'#E07A5F',t:performance.now()};paHud()}});
+  if(pa.t>=pa.end)paFinish()}
+ paDraw();paNext()}
+function paMatch(e,fr){if(e.k==='n'){if(!fr.raw||fr.raw.clar<.8)return false;const m=Math.round(69+12*Math.log2(fr.raw.f/440));return m===e.m||Math.abs(m-e.m)===12}
+ return!!(fr.ch&&fr.ch.sc>.65&&baseCh(fr.ch.name)===baseCh(e.c))}
+const paL=fr=>{if(pa.state!=='play'||pa.mode==='demo')return;const now=performance.now()/1000,h=pa.rh;h.push(fr.rms);if(h.length>5)h.shift();
+ if(h.length>2&&fr.rms>.012&&fr.rms>1.5*Math.min(...h.slice(0,-1)))pa.att=now;// a fresh pick or strum
+ let heard='';if(fr.raw&&fr.single){const m=Math.round(69+12*Math.log2(fr.raw.f/440));heard=NAMES[(m%12+12)%12]}else if(fr.ch&&fr.ch.sc>.6)heard=fr.ch.name;if(heard)$('#paHeard').textContent='Đang nghe: '+heard;
+ for(const e of pa.ev){if(e.res||!e.arm)continue;const ta=pa.t-PA_LAT[e.k]*pa.speed;if(ta<e.t-PA_BEF)break;if(pa.mode==='score'&&ta>e.t+paAfter(e))continue;
+  if(!(pa.att>pa.used&&pa.att>=e.arm-.15))continue;
+  if(paMatch(e,fr)){const dt=Math.abs(ta-e.t),perf=pa.mode==='wait'||dt<(e.k==='c'?.25:.16);e.res=perf?'perfect':'good';pa.used=pa.att;pa.combo++;pa.maxc=Math.max(pa.maxc,pa.combo);
+   pa.score+=Math.round((perf?100:60)*(1+Math.min(pa.combo,20)/20));pa.fb={txt:perf?'Hoàn hảo!':'Tốt',c:perf?'#7BD389':'#C9E4A5',t:performance.now()};paHud();break}}};
+function paFinish(){paStop();pa.state='done';$('#paGo').textContent='Chơi lại';if(pa.mode==='demo'){$('#paMsg').textContent='Hết bài mẫu. Giờ chọn Chấm điểm hoặc Chờ tôi để tự chơi.';return}
+ const n=pa.ev.length,pf=pa.ev.filter(e=>e.res==='perfect').length,gd=pa.ev.filter(e=>e.res==='good').length,acc=Math.round((pf+gd)/n*100),st=acc>=95?3:acc>=80?2:acc>=60?1:0;
+ let rec='';if(pa.mode==='score'){const all=store.get('gz-pa',{}),old=all[pa.song.id];if(!old||acc>old.acc||acc===old.acc&&pa.score>old.score){all[pa.song.id]={acc,st,score:pa.score,sp:pa.speed};store.set('gz-pa',all);if(old)rec='Kỷ lục mới! '}}
+ $('#paRes').innerHTML=`<div class="pares"><b class="stars big">${'★'.repeat(st)}${'☆'.repeat(3-st)}</b><div class="stats"><div><b>${acc}%</b><small>chính xác</small></div><div><b>${pa.score}</b><small>điểm</small></div><div><b>${pa.maxc}</b><small>chuỗi dài nhất</small></div></div>
+ <p class="msg">${rec}${pf} hoàn hảo · ${gd} tốt · ${n-pf-gd} trượt${pa.speed<1?` · tốc độ ${Math.round(pa.speed*100)}%`:''}${pa.mode==='wait'?' · chế độ Chờ tôi (không lưu kỷ lục)':''}.</p>
+ <p class="msg">${st===3?'Xuất sắc! Thử bài khó hơn hoặc tăng tốc độ.':st>=2?'Rất tốt! Chơi lại để lên 3 sao.':pa.speed>.5&&acc<60?'Hạ tốc độ xuống 50% hoặc dùng chế độ Chờ tôi để tập chắc từng nốt.':'Tập chậm từng đoạn, nghe Xem mẫu để thuộc bài.'}</p></div>`;paList()}
+function rr(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();g.fill()}
+function paDraw(){const cv=$('#paCv');if(!cv||!pa.song||cv.offsetParent===null)return;const dpr=devicePixelRatio||1,W=cv.clientWidth,H=236;
+ if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
+ const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.fillStyle='#22140D';g.fillRect(0,0,W,H);
+ const top=36,lh=32,hx=70,pps=150,ln=(a,b,c,d)=>{g.beginPath();g.moveTo(a,b);g.lineTo(c,d);g.stroke()};
+ if(pa.song.bpm){const B=paBeat();g.lineWidth=1;for(let k=Math.ceil((pa.t-hx/pps)/B);k*B<pa.t+W/pps;k++){const x=hx+(k*B-pa.t)*pps;g.strokeStyle=k%4?'#352116':'#5A3A28';ln(x,top-16,x,top+5*lh+16)}}
+ for(let s=1;s<=6;s++){const y=top+(s-1)*lh;g.strokeStyle='#D9C9A5';g.globalAlpha=.55;g.lineWidth=1+(s-1)*.4;ln(28,y,W,y);g.globalAlpha=1;g.fillStyle='#D8C7B2';g.font='13px system-ui,sans-serif';g.fillText(['e','B','G','D','A','E'][s-1],10,y+4)}
+ g.strokeStyle='#D98A2B';g.lineWidth=4;ln(hx,top-20,hx,top+5*lh+20);
+ g.textAlign='center';
+ for(const e of pa.ev){const x=hx+(e.t-pa.t)*pps;if(x>W+60)break;if(x+e.dur*pps<-40)continue;
+  const col=e.res==='perfect'||e.res==='hit'?'#2E8B57':e.res==='good'?'#6FAE7F':e.res==='miss'?'#6B3424':'#D98A2B';
+  if(e.k==='n'){const y=top+(e.s-1)*lh,tail=e.dur*pps-18;if(tail>4){g.fillStyle=col;g.globalAlpha=.35;rr(g,x,y-4,tail,8,4);g.globalAlpha=1}
+   g.fillStyle=col;rr(g,x-16,y-13,32,26,9);g.fillStyle=e.res==='miss'?'#D8C7B2':'#1B100A';g.font='bold 16px system-ui,sans-serif';g.fillText(String(e.fd),x,y+6)}
+  else{g.fillStyle=col;g.globalAlpha=e.res==='miss'?.55:.92;rr(g,x-20,top-16,40,5*lh+32,12);g.globalAlpha=1;g.fillStyle=e.res==='miss'?'#D8C7B2':'#1B100A';
+   g.font=`bold ${e.label.length>3?13:16}px system-ui,sans-serif`;g.fillText(e.label,x,top+2.5*lh+6)}}
+ if(pa.fb&&performance.now()-pa.fb.t<650){g.fillStyle=pa.fb.c;g.font='bold 17px system-ui,sans-serif';g.fillText(pa.fb.txt,hx,20)}
+ if(pa.state==='count'){g.fillStyle='#fff';g.font='bold 54px system-ui,sans-serif';g.fillText(String(Math.max(1,Math.ceil((pa.cnt-pa.t)/paBeat()))),W/2,top+2.5*lh+18)}
+ if(pa.state==='pause'){g.fillStyle='#fff';g.font='bold 22px system-ui,sans-serif';g.fillText('Tạm dừng',W/2,top+2.5*lh+8)}
+ g.textAlign='left'}
+function paNext(){const e=pa.ev.find(e=>!e.res&&e.t>=pa.t-.4)||pa.ev.find(e=>!e.res);const key=e?e.t+e.k:'';if(pa.nk===key)return;pa.nk=key;
+ if(!e){$('#paNow').textContent='–';$('#paSub').textContent='';$('#paDg').innerHTML='';return}
+ if(e.k==='c'){$('#paNow').textContent=e.label;const c=CHORDS.find(x=>x.n===e.label);$('#paDg').innerHTML=c?diagram(c,true):'';$('#paSub').textContent=c?c.t:''}
+ else{$('#paNow').textContent=NAMES[e.m%12];$('#paSub').textContent=`Dây ${e.s} · ${e.fd?'phím '+e.fd:'buông'}`;$('#paDg').innerHTML=''}}
+$('#paList').addEventListener('click',e=>{const b=e.target.closest('.pasong');if(!b)return;if(b.dataset.i!=null)paOpen(PSONGS[+b.dataset.i]);else{const sh=libLoad().find(s=>s.id===+b.dataset.sh);if(sh)paOpen(sheetSong(sh))}});
+$('#paBack').onclick=()=>{paStop();pa.state='idle';$('#paGame').classList.add('hide');$('#paPick').classList.remove('hide');paList()};
+$('#paGo').onclick=paStart;$('#paRestart').onclick=()=>{paStop();paReset();paDraw();paNext();$('#paRes').innerHTML='';paStart()};
+const paSeg=(id,f)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$(id).querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));f(b.dataset.v)});
+paSeg('#paSpeed',v=>{pa.speed=+v});paSeg('#paMode',v=>{if(pa.state==='play'||pa.state==='count')paPause();pa.mode=v;paHud()});
+$('#paClick').onchange=e=>pa.click=e.target.checked;
+addEventListener('resize',()=>paDraw());addEventListener('hashchange',()=>{if(location.hash!=='#luyen')paStop()});
+$('#trPlay').onclick=()=>{location.hash='#luyen';$('#lySeg [data-v=pa]').click();paOpen(sheetSong(trSheet))};
+paList();
 
 /* ---------- auto-update (Android app) ---------- */
 try{localStorage.setItem('gz-try','0')}catch(e){}// this copy started fine
