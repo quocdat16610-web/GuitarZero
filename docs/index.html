@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <script>
-var GZ_VER=2026120603;
+var GZ_VER=2026120604;
 // auto-update: a newer copy of this page downloaded from GitHub runs instead of the bundled one
 (function(){try{var o=JSON.parse(localStorage.getItem('gz-code')||'null');if(!o||!(o.v>GZ_VER))return;
  var n=+localStorage.getItem('gz-try')||0;if(n>=3){localStorage.setItem('gz-bad',o.v);localStorage.removeItem('gz-code');localStorage.setItem('gz-try','0');return}// it kept failing: back to the bundled copy
@@ -1714,14 +1714,39 @@ function vNeck(g,p,o={}){const ev=o.ev||[];g.fillStyle='#22140D';g.fillRect(0,0,
   g.fillStyle=o.hl===s?'#F2B35C':'#D8C7B2';g.font=(o.hl===s?'bold ':'')+'13px system-ui,sans-serif';g.textAlign='right';g.fillText(s+' '+VSTR[s],NX-28,y+4);
   if(mute){g.fillStyle='#E07A5F';g.font='bold 18px system-ui,sans-serif';g.textAlign='center';g.fillText('×',NX-14,y+6)}}
  g.textAlign='left'}
-function vFinger(g,x,y,n,a=1,glow){g.globalAlpha=a;if(glow){g.fillStyle='rgba(123,211,137,.35)';g.beginPath();g.arc(x,y,20,0,7);g.fill()}
- g.fillStyle='#D98A2B';g.beginPath();g.arc(x,y,13,0,7);g.fill();g.strokeStyle='#24170F';g.lineWidth=2;g.stroke();
- g.fillStyle='#1B100A';g.font='bold 14px system-ui,sans-serif';g.textAlign='center';g.fillText(n,x,y+5);g.textAlign='left';g.globalAlpha=1}
 // a finger flying in from below the neck to (s,f) between t0 and t1
 function vFly(g,p,s,f,n,t0,t1=t0+.8,glow){const k=ez(p,t0,t1);if(k<=0)return;vFinger(g,fx(f),lerp(VH+20,sy(s),k),n,Math.min(1,k*1.5),glow)}
 function vMove(g,p,a,b,n,t0,t1,glow){const k=ez(p,t0,t1),x=lerp(fx(a[1]),fx(b[1]),k),y=lerp(sy(a[0]),sy(b[0]),k)-Math.sin(Math.PI*k)*30;vFinger(g,x,y,n,1,glow)}
-function vPick(g,x,y,fade=1){g.globalAlpha=fade;g.fillStyle='#F2B35C';g.beginPath();g.moveTo(x-14,y-11);g.quadraticCurveTo(x,y-18,x+14,y-11);g.quadraticCurveTo(x+8,y+8,x,y+16);g.quadraticCurveTo(x-8,y+8,x-14,y-11);g.fill();
- g.strokeStyle='#24170F';g.lineWidth=1.5;g.stroke();g.globalAlpha=1}
+// ---- hands: fingertips are collected while a scene draws, the whole hand is drawn at the end of the frame
+let HAND=[],HANDB=null;const SKIN='#EDBB98',SKD='#9A5B3D',NAIL='#F8DFD0';
+function vFinger(g,x,y,n,a=1,glow){HAND.push({x,y,n:+n,a,glow})}
+function vBarre(x,top,al=1){HANDB={x,top,al}}
+function vSeg(g,pts,w){g.lineCap='round';g.lineJoin='round';g.beginPath();pts.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.strokeStyle=SKD;g.lineWidth=w+3;g.stroke();g.strokeStyle=SKIN;g.lineWidth=w;g.stroke()}
+function vNail(g,T,J,s=1){const dx=T[0]-J[0],dy=T[1]-J[1],L=Math.hypot(dx,dy)||1;g.save();g.translate(T[0]-dx/L*5*s,T[1]-dy/L*5*s);g.rotate(Math.atan2(dy,dx));
+ g.fillStyle=NAIL;g.strokeStyle='#C98E70';g.lineWidth=1.2;g.beginPath();g.ellipse(0,0,6.5*s,5*s,0,0,7);g.fill();g.stroke();g.restore()}
+function vBadge(g,x,y,n,c='#D98A2B'){g.fillStyle=c;g.beginPath();g.arc(x,y,9,0,7);g.fill();g.fillStyle='#1B100A';g.font='bold 12px system-ui,sans-serif';g.textAlign='center';g.fillText(n,x,y+4);g.textAlign='left'}
+function vHandFlush(g){const tips=HAND,b=HANDB;HAND=[];HANDB=null;if(!tips.length&&!b)return;
+ const W8=FW*.8,est=tips.map(t=>t.x-(t.n-1)*W8);if(b)est.push(b.x);const A=est.reduce((a,v)=>a+v,0)/est.length;
+ const minY=Math.min(VH,...tips.map(t=>t.y),b?b.top:VH),by=Math.max(sy(1)+46,Math.min(VH+24,minY+175)),bx=n=>A+(n-1)*W8+18,byn=n=>by+[0,6,0,4,14][n];
+ g.globalAlpha=1;g.fillStyle=SKIN;g.strokeStyle=SKD;g.lineWidth=3;g.beginPath();g.ellipse(bx(2.5),by+58,W8*2.3,64,0,0,7);g.fill();g.stroke();// palm under the neck
+ const badges=[];
+ for(const n of [4,3,2,1]){const t=tips.filter(q=>q.n===n).pop(),B=[bx(n),byn(n)];
+  if(n===1&&b){g.globalAlpha=b.al;const yb=sy(1)+20;vSeg(g,[B,[b.x,yb]],25);vSeg(g,[[b.x,yb],[b.x,b.top]],23);vNail(g,[b.x,b.top],[b.x,yb]);g.globalAlpha=1;badges.push([b.x,(sy(3)+sy(4))/2,1]);continue}
+  const T=t?[t.x,t.y]:[bx(n)-6,byn(n)-34],dx=T[0]-B[0],dy=T[1]-B[1],L=Math.hypot(dx,dy)||1,bend=Math.min(28,L*.17),J=[B[0]+dx*.55+dy/L*bend,B[1]+dy*.55-dx/L*bend],w=[0,22,23,22,18][n];
+  g.globalAlpha=t?t.a:1;if(t&&t.glow){g.fillStyle='rgba(123,211,137,.45)';g.beginPath();g.arc(T[0],T[1],22,0,7);g.fill()}
+  vSeg(g,[B,J],w);vSeg(g,[J,T],w*.86);vNail(g,T,J);
+  g.strokeStyle='#C98E70';g.lineWidth=1.3;g.beginPath();g.arc(J[0],J[1],w*.32,0,7);g.stroke();// knuckle crease
+  if(t)badges.push([(J[0]+T[0])/2,(J[1]+T[1])/2,n,t.a]);g.globalAlpha=1}
+ badges.forEach(([x,y,n,a=1])=>{g.globalAlpha=a;vBadge(g,x,y,n);g.globalAlpha=1})}
+// right hand: a fist holding the pick, seen from the side
+function vPick(g,x,y,fade=1){g.globalAlpha=fade;g.fillStyle=SKIN;g.strokeStyle=SKD;g.lineWidth=2.5;g.beginPath();g.ellipse(x+36,y+2,30,24,-.2,0,7);g.fill();g.stroke();
+ vSeg(g,[[x+32,y+18],[x+8,y+13]],15);
+ g.fillStyle='#F2B35C';g.beginPath();g.moveTo(x-14,y-11);g.quadraticCurveTo(x,y-18,x+14,y-11);g.quadraticCurveTo(x+8,y+8,x,y+16);g.quadraticCurveTo(x-8,y+8,x-14,y-11);g.fill();g.strokeStyle='#24170F';g.lineWidth=1.5;g.stroke();
+ vSeg(g,[[x+44,y-14],[x+6,y-5]],15);vNail(g,[x+6,y-5],[x+44,y-14],.9);g.globalAlpha=1}
+// right hand fingerpicking: thumb on the bass string, i m a on strings 3 2 1; the plucking finger pulls in
+function vRight(g,bass,act){const px=VW+24,py=(sy(4)+sy(1))/2+16;g.fillStyle=SKIN;g.strokeStyle=SKD;g.lineWidth=3;g.beginPath();g.ellipse(px,py,66,92,0,0,7);g.fill();g.stroke();
+ [['a',1,46,15],['m',2,22,17],['i',3,0,17],['P',bass,-56,20]].forEach(([l,s,o,w])=>{const pull=act===s?10:0,T=[HX-18+pull+(l==='P'?-30:0),sy(s)+(l==='P'?-2:5)],B=[px-44,py+o],
+  J=[(B[0]+T[0])/2+8,(B[1]+T[1])/2+(l==='P'?-16:14)];vSeg(g,[B,J],w);vSeg(g,[J,T],w*.86);vNail(g,T,J,.85);vBadge(g,T[0]-16,T[1]-14,l,act===s?'#7BD389':'#D98A2B')})}
 function vText(g,t,x,y,o={}){g.font=`${o.b===false?'':'bold '}${o.s||18}px system-ui,sans-serif`;g.textAlign=o.a||'left';g.fillStyle=o.c||'#fff';g.globalAlpha=o.al==null?1:o.al;g.fillText(t,x,y);g.globalAlpha=1;g.textAlign='left'}
 function vTag(g,t,x,y,al=1,c='#F2B35C'){if(al<=0)return;g.globalAlpha=al;g.font='bold 16px system-ui,sans-serif';const w=g.measureText(t).width+18;g.fillStyle='#1B100A';
  const r=10,X=x-w/2,Y=y-16;g.beginPath();g.moveTo(X+r,Y);g.arcTo(X+w,Y,X+w,Y+28,r);g.arcTo(X+w,Y+28,X,Y+28,r);g.arcTo(X,Y+28,X,Y,r);g.arcTo(X,Y,X+w,Y,r);g.fill();
@@ -1770,20 +1795,20 @@ ballad:{t:'Tay phải: điệu Ballad',for:'strum',sc:[
   draw(g,p,sc){vNeck(g,p,{ev:sc.ev,mute:[6]});drawShape(g,SHP.Am);if(p<3.5){vPick(g,HX,lerp(sy(6)-34,sy(1)+34,ez(p,.8,1.4)));vTag(g,'Xuống: dây 5 → dây 1',320,40)}else{vPick(g,HX,lerp(sy(1)+34,sy(3)-20,ez(p,3.8,4.3)));vTag(g,'Lên: chỉ dây 1, 2, 3',320,40)}}}]},
 pima:{t:'Móc dây bằng ngón: P i m a',for:'strum',sc:[
  {d:8,say:'Móc dây không dùng pick. Ngón cái, chữ P, lo ba dây trầm. Ngón trỏ, chữ i, gảy dây 3. Ngón giữa, chữ m, gảy dây 2. Ngón áp út, chữ a, gảy dây 1.',
-  draw(g,p){vNeck(g,p);[[5,'P · ngón cái (dây 6, 5, 4)',1],[3,'i · ngón trỏ',3],[2,'m · ngón giữa',4.5],[1,'a · ngón áp út',6]].forEach(([s,t,a])=>vText(g,t,HX-40,sy(s)+(s===5?0:5),{al:ez(p,a,a+.5),s:15,c:'#F2B35C',a:'center'}))}},
+  draw(g,p){vNeck(g,p);vRight(g,5,null);[[5,'P · ngón cái (dây 6, 5, 4)',1],[3,'i · ngón trỏ',3],[2,'m · ngón giữa',4.5],[1,'a · ngón áp út',6]].forEach(([s,t,a])=>vText(g,t,300,sy(s)+(s===5?0:5),{al:ez(p,a,a+.5),s:15,c:'#F2B35C',a:'center'}))}},
  {d:9,say:'Với La thứ: ngón cái gảy dây 5, sau đó i, m, a, rồi m, i. Lặp lại đều tay.',ev:seqEv(pimaAm,.6,.62),snd:pimaAm.map((s,i)=>[.6+i*.62,SND.n(s,{4:2,3:2,2:1}[s]||0)]),
-  draw(g,p,sc){vNeck(g,p,{ev:sc.ev,mute:[6]});drawShape(g,SHP.Am);const i=Math.floor((p-.6)/.62);if(i>=0&&i<pimaAm.length){const s=pimaAm[i];vTag(g,PIMA[s],HX+70,sy(s)+2)}vTag(g,'Am: P i m a m i',320,40)}},
+  draw(g,p,sc){vNeck(g,p,{ev:sc.ev,mute:[6]});drawShape(g,SHP.Am);const i=Math.floor((p-.6)/.62);vRight(g,5,pimaAm[i]);if(i>=0&&i<pimaAm.length){const s=pimaAm[i];}vTag(g,'Am: P i m a m i',320,40)}},
  {d:9,say:'Với Sol trưởng, gốc nằm ở dây 6, nên ngón cái chuyển lên dây 6.',ev:seqEv(pimaG,.6,.62),snd:pimaG.map((s,i)=>[.6+i*.62,SND.n(s,{6:3,5:2,1:3}[s]||0)]),
-  draw(g,p,sc){vNeck(g,p,{ev:sc.ev});drawShape(g,SHP.G);const i=Math.floor((p-.6)/.62);if(i>=0&&i<pimaG.length){const s=pimaG[i];vTag(g,PIMA[s],HX+70,sy(s)+2)}vTag(g,'G: ngón cái dây 6',320,40)}}]},
+  draw(g,p,sc){vNeck(g,p,{ev:sc.ev});drawShape(g,SHP.G);const i=Math.floor((p-.6)/.62);vRight(g,6,pimaG[i]);if(i>=0&&i<pimaG.length){const s=pimaG[i];}vTag(g,'G: ngón cái dây 6',320,40)}}]},
 barre:{t:'Hợp âm chặn F',for:'barre',sc:[
  {d:7,say:'Bắt đầu từ hợp âm Mi trưởng: ngón 1 dây 3 phím 1, ngón 2 dây 5 phím 2, ngón 3 dây 4 phím 2.',ev:strumEv(5.5),snd:[[5.5,SND.c('E')]],draw(g,p,sc){vNeck(g,p,{ev:sc.ev});vShape(g,p,[[3,1,'1'],[5,2,'2'],[4,2,'3']],.8);vTag(g,'E',320,40)}},
  {d:8,say:'Đổi ngón: bấm cùng hình đó bằng ngón 2, 3 và 4, để ngón trỏ rảnh.',draw(g,p){vNeck(g,p);const k=p>3;vFinger(g,fx(1),sy(3),k?'2':'1',1,k&&p<5);vFinger(g,fx(2),sy(5),k?'3':'2',1,k&&p<5);vFinger(g,fx(2),sy(4),k?'4':'3',1,k&&p<5);vTag(g,k?'Ngón 2, 3, 4 bấm hình E':'Hình E',320,40)}},
  {d:9,say:'Dời cả hình lên một phím. Rồi ngón trỏ đè ngang sáu dây ở phím 1, dùng cạnh xương của ngón. Đó là hợp âm Fa.',draw(g,p){vNeck(g,p);const k=ez(p,1,2.6);
   [[3,1,'2'],[5,2,'3'],[4,2,'4']].forEach(([s,f,n])=>vFinger(g,lerp(fx(f),fx(f+1),k),sy(s),n));const b=ez(p,4,5.2);
-  if(b>0){g.globalAlpha=b;g.fillStyle='#D98A2B';const x=fx(1);g.beginPath();g.roundRect?g.roundRect(x-13,lerp(VH,sy(6)-14,b),26,sy(1)-sy(6)+28,13):g.rect(x-13,lerp(VH,sy(6)-14,b),26,sy(1)-sy(6)+28);g.fill();g.fillStyle='#1B100A';vText(g,'1',x,(sy(3)+sy(4))/2+5,{a:'center',c:'#1B100A',s:15});g.globalAlpha=1}
+  if(b>0)vBarre(fx(1),lerp(sy(1)+10,sy(6)-12,b),Math.min(1,b*1.5));
   vTag(g,b>0?'F: ngón 1 chặn phím 1':'Dời lên 1 phím',320,40)}},
  {d:8,say:'Gảy từng dây để kiểm tra. Dây nào tắc tiếng thì nhích ngón trỏ lên xuống một chút, hạ ngón cái thấp sau cần đàn.',ev:[...seqEv([6,5,4,3,2,1],.5,.6),...strumEv(5.4)],snd:[...[6,5,4,3,2,1].map((s,i)=>[.5+i*.6,SND.n(s,{6:1,5:3,4:3,3:2,2:1,1:1}[s])]),[5.4,SND.c('F')]],
-  draw(g,p,sc){vNeck(g,p,{ev:sc.ev});const x=fx(1);g.fillStyle='#D98A2B';g.fillRect(x-13,sy(6)-14,26,sy(1)-sy(6)+28);vFinger(g,fx(2),sy(3),'2');vFinger(g,fx(3),sy(5),'3');vFinger(g,fx(3),sy(4),'4');vTag(g,'F',320,40)}}]},
+  draw(g,p,sc){vNeck(g,p,{ev:sc.ev});vBarre(fx(1),sy(6)-12);vFinger(g,fx(2),sy(3),'2');vFinger(g,fx(3),sy(5),'3');vFinger(g,fx(3),sy(4),'4');vTag(g,'F',320,40)}}]},
 change:{t:'Đổi hợp âm C sang Am bằng ngón neo',for:'change',sc:[
  {d:6,say:'Đây là hợp âm Đô trưởng. Ngón 3 dây 5, ngón 2 dây 4, ngón 1 dây 2.',ev:strumEv(4.4,5,1),snd:[[4.4,SND.c('C')]],draw(g,p,sc){vNeck(g,p,{ev:sc.ev,mute:[6]});vShape(g,p,SHP.C,.6);vTag(g,'C',320,40)}},
  {d:9,say:'Sang La thứ, ngón 1 và ngón 2 giữ nguyên, gọi là ngón neo. Chỉ ngón 3 nhảy từ dây 5 xuống dây 3, phím 2.',ev:strumEv(6.5,5,1),snd:[[6.5,SND.c('Am')]],
@@ -1825,7 +1850,7 @@ function vLoop(ts){if(!vp.play)return;vp.raf=requestAnimationFrame(vLoop);const 
  vDraw()}
 function vDraw(){const v=VIDS[vp.id];if(!v||!vp.host)return;const cv=vp.host.querySelector('.vcv'),dpr=devicePixelRatio||1,W=cv.clientWidth||320,H=W*VH/VW;
  if(cv.width!==Math.round(W*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);cv.style.height=H+'px'}
- const g=cv.getContext('2d'),sc=v.sc[vp.i],p=Math.min(vp.p,sc.d);g.setTransform(cv.width/VW,0,0,cv.height/VH,0,0);sc.draw(g,p,sc);
+ const g=cv.getContext('2d'),sc=v.sc[vp.i],p=Math.min(vp.p,sc.d);g.setTransform(cv.width/VW,0,0,cv.height/VH,0,0);sc.draw(g,p,sc);vHandFlush(g);
  vText(g,`${vp.i+1}/${v.sc.length}`,VW-12,VH-12,{a:'right',s:12,c:'#BCA996',b:false});
  vp.host.querySelector('.vcap').textContent=sc.say;const done=v.sc.slice(0,vp.i).reduce((a,s)=>a+s.d,0)+p,T=vTotal(v);
  vp.host.querySelector('.vbar i').style.width=(done/T*100)+'%';vp.host.querySelector('.vtm').textContent=`${fmt(done)} / ${fmt(T)}`}
