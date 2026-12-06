@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <script>
-var GZ_VER=2026120611;
+var GZ_VER=2026120612;
 // auto-update: a newer copy of this page downloaded from GitHub runs instead of the bundled one
 (function(){try{var o=JSON.parse(localStorage.getItem('gz-code')||'null');if(!o||!(o.v>GZ_VER))return;
  var n=+localStorage.getItem('gz-try')||0;if(n>=3){localStorage.setItem('gz-bad',o.v);localStorage.removeItem('gz-code');localStorage.setItem('gz-try','0');return}// it kept failing: back to the bundled copy
@@ -2226,8 +2226,16 @@ const yt={p:null,vid:'',ready:false,api:null,tap:null};
 function ytApi(){return yt.api||(yt.api=new Promise((res,rej)=>{if(window.YT&&YT.Player)return res();const prev=window.onYouTubeIframeAPIReady;window.onYouTubeIframeAPIReady=()=>{prev&&prev();res()};
  const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=()=>{yt.api=null;rej(new Error('Không tải được trình phát YouTube'))};document.head.appendChild(s)}))}
 const ytIdOf=s=>{s=String(s||'').trim();const m=s.match(/(?:v=|youtu\.be\/|embed\/|shorts\/|live\/)([\w-]{11})/)||s.match(/^([\w-]{11})$/);return m?m[1]:null};
-async function ytFind(q){const H=nHttp();if(!H)return null;const r=await H.get({url:'https://www.youtube.com/results?search_query='+encodeURIComponent(q),headers:{'Accept-Language':'vi,en'},responseType:'text'});
- const m=String(r.data).match(/"videoId":"([\w-]{11})"/);return m?m[1]:null}
+// phones are sent to m.youtube.com, where the page data is hex-escaped (\x22videoId\x22:\x22…): read both forms
+const YT_RE=[/"videoId":"([\w-]{11})"/,/\\x22videoId\\x22:\\x22([\w-]{11})/,/\/watch\?v=([\w-]{11})/,/watch\\u003Fv\\u003D([\w-]{11})/i];
+const ytPicks=html=>{html=String(html||'');const out=[];for(const re of YT_RE){const g=new RegExp(re.source,'g'+(re.flags.includes('i')?'i':''));let m;while((m=g.exec(html))&&out.length<8)if(!out.includes(m[1]))out.push(m[1]);if(out.length)break}return out};
+const ytPick=html=>ytPicks(html)[0]||null;
+// skip videos whose owner turned off playing outside YouTube (oEmbed answers 401 for those)
+async function ytEmbeddable(id){try{const r=await nHttp().get({url:'https://www.youtube.com/oembed?format=json&url='+encodeURIComponent('https://www.youtube.com/watch?v='+id)});return r.status===200}catch(e){return true}}
+async function ytFind(q){const H=nHttp();if(!H)return null;const u='https://www.youtube.com/results?search_query='+encodeURIComponent(q);
+ for(const ua of['Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36',null]){
+  try{const r=await H.get({url:u,headers:Object.assign({'Accept-Language':'vi,en;q=0.8'},ua?{'User-Agent':ua}:{}),responseType:'text'});const ids=ytPicks(r.data);for(const id of ids.slice(0,5))if(await ytEmbeddable(id))return id;if(ids.length)return ids[0]}catch(e){}}
+ return null}
 const ytOk=()=>yt.ready&&yt.p&&yt.p.getCurrentTime;
 async function ytLoad(vid){$('#ytMsg').textContent='Đang tải video…';try{await ytApi()}catch(e){$('#ytMsg').textContent=e.message+'. Kiểm tra mạng.';return}
  if(yt.p&&yt.vid===vid&&yt.ready){ytUI();return}if(yt.p){try{yt.p.destroy()}catch(e){}yt.p=null}
