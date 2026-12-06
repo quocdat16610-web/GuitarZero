@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <script>
-var GZ_VER=2026120613;
+var GZ_VER=2026120614;
 // auto-update: a newer copy of this page downloaded from GitHub runs instead of the bundled one
 (function(){try{var o=JSON.parse(localStorage.getItem('gz-code')||'null');if(!o||!(o.v>GZ_VER))return;
  var n=+localStorage.getItem('gz-try')||0;if(n>=3){localStorage.setItem('gz-bad',o.v);localStorage.removeItem('gz-code');localStorage.setItem('gz-try','0');return}// it kept failing: back to the bundled copy
@@ -2300,20 +2300,32 @@ function ytaEnd(){yta.on=false;listeners.delete(ytaL);micMaybeStop();try{yt.p.pa
  const s=pa.song.s,all=store.get('gz-yt',{});all[ytKey(s)]={vid:yt.vid,T,auto:1};store.set('gz-yt',all);
  const so=pa.song;paOpen(songGame(so.s,so.k,so.src));$('#ytMsg').textContent=`🤖 Đã tự khớp ${n}/${toks.length} hợp âm. Bấm Xem mẫu để kiểm tra; chỗ nào lệch thì dùng Khớp bằng tay.`}
 // ---- first Xem mẫu of an unsynced song: the singer plays out loud, the app follows the chords live and keeps the timing for next time
-const yf={on:false,toks:null,cur:-1,last:0,raf:0};
+const yf={on:false,toks:null,cur:-1,last:0,raf:0,T:[],slot:-1,shown:-2};
 async function ytFollowStart(){const toks=ytToks();yta.fr=[];listeners.add(ytaL);const ok=await micStart();
  if(!ok){listeners.delete(ytaL);$('#paMsg').textContent='Không mở được micro nên chưa khớp được với ca sĩ. Bài sẽ chạy theo nhịp đoán.';return false}
- Object.assign(yf,{on:true,toks,cur:-1,last:0});yta.on=true;pa.state='follow';gameOn=true;$('#paGo').textContent='■ Dừng';$('#paCv').classList.add('dim');
+ Object.assign(yf,{on:true,toks,cur:-1,last:0,T:[],slot:-1,shown:-2});yta.on=true;pa.state='follow';gameOn=true;$('#paGo').textContent='■ Dừng';$('#paCv').classList.add('dim');
  yt.p.seekTo(0,true);yt.p.setPlaybackRate(1);yt.p.playVideo();
- $('#paMsg').textContent='Lần đầu với bài này: ca sĩ hát, app nghe qua micro và chạy hợp âm theo. Để loa ngoài, đừng đeo tai nghe. Từ lần sau trò chơi sẽ chạy khớp sẵn để bạn đệm.';
+ $('#paMsg').textContent='Lần đầu với bài này: ca sĩ hát, app nghe qua micro, tự bắt nhịp và đàn mẫu đệm theo ngay. Để loa ngoài, đừng đeo tai nghe. Từ lần sau làn hợp âm chạy khớp sẵn.';
  cancelAnimationFrame(yf.raf);yf.raf=requestAnimationFrame(ytFollowLoop);return true}
 function ytFollowLoop(){if(!yf.on)return;yf.raf=requestAnimationFrame(ytFollowLoop);const now=performance.now();
- if(now-yf.last>400){yf.last=now;const T=ytAlign(yf.toks,yta.fr);let c=-1;T.forEach((t,i)=>{if(t!=null)c=i});if(c!==yf.cur){yf.cur=c;ytFollowShow()}}
- if(ytOk()&&yt.p.getPlayerState()===0)ytFollowEnd(true)}
-function ytFollowShow(){const tk=yf.toks[yf.cur],nx=yf.toks[yf.cur+1];
+ if(now-yf.last>400){yf.last=now;yf.T=ytAlign(yf.toks,yta.fr);let c=-1;yf.T.forEach((t,i)=>{if(t!=null)c=i});yf.cur=c}
+ if(!ytOk())return;const vt=yt.p.getCurrentTime(),T=yf.T;
+ if(yf.cur>=0&&T[0]!=null){// the bar length comes from the changes heard so far (or the song's BPM until then)
+  const gaps=T.map((t,i)=>T[i+1]!=null&&t!=null?T[i+1]-t:null).filter(x=>x>.5).sort((a,b)=>a-b),bpm=pa.song.s.bpm||RH_BPM[pa.song.s.rh]||80,bar=gaps.length?gaps[gaps.length>>1]:240/bpm;
+  // detection lags a little, so switch to the next chord when the bar says it is due
+  let k=yf.cur;if(vt>=T[yf.cur]+bar*.97&&k+1<yf.toks.length)k++;
+  if(k!==yf.shown){yf.shown=k;ytFollowShow(k)}
+  const sl=bar/8,idx=Math.floor((vt-T[0]+.03)/sl);
+  if(idx>yf.slot){yf.slot=idx;ytFollowStrum(yf.toks[k].c,idx%8,sl)}}
+ if(yt.p.getPlayerState()===0)ytFollowEnd(true)}
+// the demo guitar plays along at a low volume, so the mic still hears the singer more than the guitar
+function ytFollowStrum(c,i,sl){const q=slotsOf(songStyle,pa.song.s.rh).find(x=>x.i===i);if(!q)return;ac();
+ if(songStyle==='arp'){const a=arpOf(c),n=a&&a[i];if(n){pluck(mf(OPEN[6-n.s].m+n.f),0,Math.min(2,sl*2),.22);return}if(a)return}
+ const ch=CHORDS.find(x=>x.n===c)||(SHAPES[c]?{s:SHAPES[c]}:null);if(ch)strumAt(ch,0,q.up,q.up?.12:.17)}
+function ytFollowShow(k=yf.cur){const tk=yf.toks[k],nx=yf.toks[k+1];
  $('#paNow').textContent=tk?tk.c:'…';$('#paSub').textContent=nx?'Tiếp theo: '+nx.c:'';const c=tk&&CHORDS.find(x=>x.n===tk.c);$('#paDg').innerHTML=c?diagram(c,true):'';
  try{paLyr(tk?{li:tk.li,ci:tk.ci,label:tk.c}:null)}catch(e){}
- $('#paScore').textContent=`Đang khớp với ca sĩ · ${Math.max(0,yf.cur+1)}/${yf.toks.length}`}
+ $('#paScore').textContent=`Đang đệm theo ca sĩ · ${Math.max(0,k+1)}/${yf.toks.length}`}
 function ytFollowEnd(save){if(!yf.on)return;yf.on=false;yta.on=false;cancelAnimationFrame(yf.raf);listeners.delete(ytaL);micMaybeStop();try{yt.p.pauseVideo()}catch(e){}
  gameOn=false;$('#paCv').classList.remove('dim');const T=ytAlign(yf.toks,yta.fr),n=T.filter(x=>x!=null).length,so=pa.song;
  if(save&&n>=2){const all=store.get('gz-yt',{});all[ytKey(so.s)]={vid:yt.vid,T,auto:1};store.set('gz-yt',all)}
