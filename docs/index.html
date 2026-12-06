@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <script>
-var GZ_VER=2026120609;
+var GZ_VER=2026120610;
 // auto-update: a newer copy of this page downloaded from GitHub runs instead of the bundled one
 (function(){try{var o=JSON.parse(localStorage.getItem('gz-code')||'null');if(!o||!(o.v>GZ_VER))return;
  var n=+localStorage.getItem('gz-try')||0;if(n>=3){localStorage.setItem('gz-bad',o.v);localStorage.removeItem('gz-code');localStorage.setItem('gz-try','0');return}// it kept failing: back to the bundled copy
@@ -2091,7 +2091,7 @@ function songCard(s,src){const info=songInfo(s),best=k=>{const b=paBest({id:`son
  const st=info.ready?'<p class="msg ok">✓ Bạn đã học đủ hợp âm của bài này. Đánh được ngay!</p>':`<p class="msg">Cần học thêm: ${info.miss.map(id=>{const i=lesIdx(id);return i<0?id:`<button class="lnk" data-les="${i}">Bài ${i+1} · ${L[i].t}</button>`}).join(', ')}</p>`;
  return`<div class="songc ${info.ready?'rd':''}"><div class="songh"><b></b><small></small></div><div class="schips">${chips}</div>${st}
  <div class="ssecs">${info.secs.slice(0,6).map((x,k)=>`<button data-song="${src}" data-sec="${k}">▶ ${x.t}${best(k)}</button>`).join('')}<button data-song="${src}" data-sec="-1" class="all">▶ Cả bài${best(-1)}</button></div>
- <div class="slinks"><a href="${ytUrl(s)}" target="_blank" rel="noopener">🎬 Tìm video hướng dẫn</a>${s.url?`<a href="https://hopamchuan.com/song/${s.url}" target="_blank" rel="noopener">📄 Bản hợp âm gốc</a>`:`<button class="lnk" data-del="${src}">Xóa bài</button>`}</div></div>`}
+ <div class="sprev" data-prev="${src}"></div><div class="slinks"><button class="lnk" data-sing="${src}">🎤 Nghe ca sĩ</button><a href="${ytUrl(s)}" target="_blank" rel="noopener">🎬 Video hướng dẫn</a>${s.url?`<a href="https://hopamchuan.com/song/${s.url}" target="_blank" rel="noopener">📄 Bản hợp âm gốc</a>`:`<button class="lnk" data-del="${src}">Xóa bài</button>`}</div></div>`}
 function songFill(host,list){host.innerHTML=list.map(([s,src])=>songCard(s,src)).join('')||'<p class="msg">Chưa có bài nào.</p>';
  host.querySelectorAll('.songh').forEach((h,i)=>{const s=list[i][0];h.querySelector('b').textContent=s.n;h.querySelector('small').textContent=s.a||''})}
 const songSort=list=>list.map(x=>[x,songInfo(x[0])]).sort((a,b)=>a[1].miss.length-b[1].miss.length||a[1].set.length-b[1].set.length).map(x=>x[0]);
@@ -2106,6 +2106,16 @@ function songSuggest(){const host=$('#songSug');if(!host)return;const list=songS
  host.innerHTML=`<div class="row" style="justify-content:space-between"><h3 style="margin:0">🎵 Bài hát hợp với bạn</h3><button class="lnk" id="songAll">Xem tất cả →</button></div><div class="songsug"></div>`;
  const box=host.querySelector('.songsug');box.innerHTML=list.map(([s,src])=>{const r=songInfo(s).ready;return`<button class="sgi ${r?'rd':''}" data-song="${src}" data-sec="0"><b></b><small>${r?'▶ Đánh được ngay':'Cần học thêm '+songInfo(s).miss.length+' bài'}</small></button>`}).join('');
  box.querySelectorAll('.sgi b').forEach((b,i)=>b.textContent=list[i][0].n)}
+// hear the singer right in the song list: the song's own video in a small player under the card
+async function songSing(src,btn){const s=songFind(src);if(!s)return;const box=document.querySelector(`[data-prev="${src}"]`);
+ if(box.innerHTML){box.innerHTML='';btn.textContent='🎤 Nghe ca sĩ';return}
+ document.querySelectorAll('.sprev').forEach(x=>{x.innerHTML=''});document.querySelectorAll('[data-sing]').forEach(x=>x.textContent='🎤 Nghe ca sĩ');
+ const all=store.get('gz-yt',{});let vid=(all[ytKey(s)]||{}).vid;
+ if(!vid){if(!nHttp()){window.open('https://www.youtube.com/results?search_query='+encodeURIComponent(`${s.n} ${s.a||''} official`),'_blank');return}
+  btn.textContent='Đang tìm…';try{vid=await ytFind(`${s.n} ${s.a||''} official`)}catch(e){}
+  if(!vid){btn.textContent='Không tìm được video';return}all[ytKey(s)]={vid,T:[]};store.set('gz-yt',all)}
+ btn.textContent='■ Tắt';box.innerHTML=`<div class="ytwrap"><iframe src="https://www.youtube.com/embed/${vid}?autoplay=1&playsinline=1&rel=0" allow="autoplay; encrypted-media" allowfullscreen title="Video bài hát"></iframe></div>
+ <p class="msg">Không phát được? <a href="https://www.youtube.com/watch?v=${vid}" target="_blank" rel="noopener">Mở trên YouTube</a></p>`}
 function songFind(src){return String(src).startsWith('my')?mySongs()[+String(src).slice(2)]:SONGS[+src]}
 async function songPlay(src,k){const s=songFind(src);if(!s)return;
  if(!s.Y&&s.url){const cache=store.get('gz-lyr',{});if(cache[s.url])s.Y=cache[s.url];
@@ -2120,7 +2130,8 @@ function paLyr(e){const box=$('#paLyr');if(!box)return;const Y=pa.song&&pa.song.
  if(!Y||!Y.some(Boolean)){box.innerHTML=`<p class="msg" style="color:#D8C7B2;margin:0">Lời bài hát hiện ở đây khi mở bài trong app Android (app lấy lời từ Hợp Âm Chuẩn).${pa.song.url?` <a href="https://hopamchuan.com/song/${pa.song.url}" target="_blank" rel="noopener" style="color:#F2B35C">Xem lời trên Hợp Âm Chuẩn</a>`:''}</p>`;return}
  if(!e||e.li==null){box.innerHTML='';return}const cur=Y[e.li],nx=Y.slice(e.li+1).find(Boolean);
  box.innerHTML=`<div class="lyc">${cur?lyrLine(cur,e.ci):'<span class="lw"><i>'+esc(e.label)+'</i>(dạo nhạc)</span>'}</div>${nx?`<div class="lyn">${lyrLine(nx,null)}</div>`:''}`}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-song]');if(b&&(b.closest('#ly-song')||b.closest('#songSug'))){songPlay(b.dataset.song,+b.dataset.sec);return}
+document.addEventListener('click',e=>{const sg=e.target.closest('[data-sing]');if(sg&&sg.closest('#ly-song')){songSing(sg.dataset.sing,sg);return}
+ const b=e.target.closest('[data-song]');if(b&&(b.closest('#ly-song')||b.closest('#songSug'))){songPlay(b.dataset.song,+b.dataset.sec);return}
  const le=e.target.closest('[data-les]');if(le&&le.closest('#ly-song')){location.hash='#hoc';setTimeout(()=>openLesson(+le.dataset.les),50);return}
  if(e.target.id==='songAll'){location.hash='#luyen';$('#lySeg [data-v=song]').click();return}
  const d=e.target.closest('[data-del]');if(d&&confirm('Xóa bài này?')){const a=mySongs();a.splice(+d.dataset.del.slice(2),1);store.set('gz-mysongs',a);songRender()}});
