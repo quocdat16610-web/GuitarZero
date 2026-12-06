@@ -161,10 +161,14 @@ public class GzAudioPlugin extends Plugin {
 
     private void sendFrame(long sample, GzDsp.Frame f) {
         if (!hasListeners("frame")) return;
+        try { sendFrameJson(sample, f); } catch (org.json.JSONException ignored) {} // put(double) only throws for NaN/Infinity
+    }
+
+    private void sendFrameJson(long sample, GzDsp.Frame f) throws org.json.JSONException {
         JSObject o = new JSObject();
         o.put("ns", captureNs(sample)); o.put("now", System.nanoTime());
         o.put("rms", r4(f.rms));
-        if (f.pitch > 0) { o.put("p", Math.round(f.pitch * 100) / 100.0); o.put("c", r4(f.clarity)); }
+        if (f.pitch > 0 && !Float.isNaN(f.pitch) && !Float.isInfinite(f.pitch)) { o.put("p", Math.round(f.pitch * 100) / 100.0); o.put("c", r4(f.clarity)); }
         if (f.peakF.length > 0) {
             JSArray a = new JSArray();
             for (int i = 0; i < f.peakF.length; i++) { a.put(Math.round(f.peakF[i] * 100) / 100.0); a.put(Math.round(f.peakV[i] * 10) / 10.0); }
