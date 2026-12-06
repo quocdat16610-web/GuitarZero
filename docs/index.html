@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <script>
-var GZ_VER=2026120616;
+var GZ_VER=2026120617;
 // auto-update: a newer copy of this page downloaded from GitHub runs instead of the bundled one
 (function(){try{var o=JSON.parse(localStorage.getItem('gz-code')||'null');if(!o||!(o.v>GZ_VER))return;
  var n=+localStorage.getItem('gz-try')||0;if(n>=3){localStorage.setItem('gz-bad',o.v);localStorage.removeItem('gz-code');localStorage.setItem('gz-try','0');return}// it kept failing: back to the bundled copy
@@ -408,7 +408,8 @@ button.lnk{background:none;border:0;padding:0;min-height:0;color:var(--brass);fo
   <div class="now panext"><div><small>Tiếp theo</small><b id="paNow">–</b><span id="paSub"></span><span id="paHeard" class="heardp"></span></div><div id="paDg" class="chd"></div></div>
   <div class="row" style="gap:6px"><div class="seg dk" id="paMode"><button data-v="score" class="on">Chấm điểm</button><button data-v="wait">Chờ tôi</button><button data-v="demo">Xem mẫu</button></div></div>
   <div class="row" style="gap:6px;margin-top:6px"><span class="msg" style="color:#D8C7B2">Tốc độ</span><div class="seg dk" id="paSpeed"><button data-v=".5">50%</button><button data-v=".75">75%</button><button data-v="1" class="on">100%</button></div>
-   <label class="msg" style="color:#D8C7B2"><input type="checkbox" id="paClick" checked> Máy đếm nhịp</label> <label class="msg" style="color:#D8C7B2"><input type="checkbox" id="paAuto"> Tự chỉnh tốc độ</label> <button id="latB" class="dkb">⏱ Đo độ trễ</button></div>
+   <label class="msg" style="color:#D8C7B2"><input type="checkbox" id="paClick" checked> Máy đếm nhịp</label> <label class="msg" style="color:#D8C7B2"><input type="checkbox" id="paAuto"> Tự chỉnh tốc độ</label> <button id="latB" class="dkb">⏱ Đo độ trễ</button> <label class="msg hide" id="paAiL" style="color:#D8C7B2"><input type="checkbox" id="paAi"> 🤖 AI nhận hợp âm</label></div>
+  <p class="msg" id="paEng" style="color:#B9A58F;margin:4px 0 0;font-size:12px"></p>
   <div class="row" style="margin-top:10px"><button class="primary" id="paGo">Bắt đầu</button><button id="paRestart" class="dkb">Chơi lại từ đầu</button></div>
   <p class="msg" id="paMsg" style="color:#E5D6C3">Mẹo: lần đầu hãy chọn Xem mẫu, sau đó Chờ tôi, cuối cùng Chấm điểm.</p>
   <div id="paRes"></div>
@@ -1048,6 +1049,8 @@ function chLowExtra(pk,ns,shift){let mx=0;for(const [,v] of pk)if(v>mx)mx=v;cons
  const expl=m=>on.some(n=>[0,12,19,24,28,31].includes(m-n.m));
  return ns.some((n,i)=>{if(n)return false;const m=OPEN[i].m+(shift||0);if(on.some(x=>x.m<=m))return false;const f0=lvl(m);
   return f0>.3||f0>.04&&[12,19].some(h=>!expl(m+h)&&lvl(m+h)>.15)})}
+function chromaPk(pk){const c=new Float32Array(12);c.pk=pk;if(!pk.length)return null;
+ for(const [f,v] of pk){const midi=midiOf(f),pc=((Math.round(midi)%12)+12)%12;c[pc]+=Math.sqrt(v)/(1+Math.max(0,(midi-60)/24))}return c}
 function chroma(buf,sr){
  const m=fftMag(buf),N=buf.length,c=new Float32Array(12),pk=[];c.pk=pk;let mx=0;
  const lo=Math.ceil(70*N/sr),hi=Math.floor(1800*N/sr);for(let k=lo;k<=hi;k++)if(m[k]>mx)mx=m[k];if(!mx)return null;
@@ -1108,13 +1111,16 @@ function showChord(b,single){
 
 /* exact moment of a pick or strum inside the newest audio, so timing is not rounded to the 50 ms frame */
 let onLast=0,onPk=0,onPkT=0;
-function onsetIn(buf,sr){const B=128,N=buf.length,nb=Math.floor(4096/B),e=new Float32Array(nb),o=N-nb*B;
- for(let b=0;b<nb;b++){let s=0;for(let i=o+b*B-B,j=Math.min(N,o+b*B+2*B);i<j;i++)s+=buf[i]*buf[i];e[b]=s/(3*B)}// 3 blocks: steady over one period of a low string
- let best=0,bb=-1;for(let b=12;b<nb;b++){const pre=(e[b-6]+e[b-5]+e[b-4]+e[b-3])/4+1e-7,far=(e[b-12]+e[b-11]+e[b-10]+e[b-9])/4,r=e[b]/pre;
-  if(e[b]>2.5e-4&&e[b]>far*2&&r>best){best=r;bb=b}}// far: a short audio dropout followed by the same sound is not a strum
+function onsetIn(buf,sr){const B=128,N=buf.length,nb=Math.floor(4096/B),e=new Float32Array(nb),h=new Float32Array(nb),o=N-nb*B;
+ // e: level, h: level of the first difference (the pick noise), both smoothed over 3 blocks
+ for(let b=0;b<nb;b++){let s=0,d=0;for(let i=Math.max(1,o+b*B-B),j=Math.min(N,o+b*B+2*B);i<j;i++){s+=buf[i]*buf[i];const x=buf[i]-buf[i-1];d+=x*x}e[b]=s/(3*B);h[b]=d/(3*B)}
+ const m4=(a,b)=>(a[b]+a[b+1]+a[b+2]+a[b+3])/4;
+ let best=0,bb=-1;for(let b=12;b<nb;b++){const rr=e[b]/(m4(e,b-6)+1e-7),rh=h[b]/(m4(h,b-6)+1e-9),r=Math.max(rr/2,rh);
+  // a new strum on ringing strings barely raises the level but raises the high band a lot; far: an audio dropout is not a strum
+  if(e[b]>1.5e-4&&(rr>=6&&e[b]>m4(e,b-12)*2||rh>=3&&h[b]>m4(h,b-12)*1.8)&&r>best){best=r;bb=b}}
  const tn=performance.now()/1000;onPk*=Math.pow(.5,(tn-onPkT)/.6);onPkT=tn;const eb=bb>=0?e[bb]:0;
  for(let b=0;b<nb;b++)if(e[b]>onPk)onPk=e[b];
- if(best<6||eb<onPk*.2)return null;let b0=bb;// a real strum is loud compared with the last ~0.3 s, not just a bump in a fading tailwhile(b0>4&&e[b0-1]>e[b0-5]*3)b0--;// walk back to the start of the rise
+ if(bb<0||eb<onPk*.2)return null;let b0=bb;while(b0>4&&e[b0-1]>e[b0-5]*3)b0--;
  const t=tn-(N-o-b0*B)/sr;if(t-onLast<.07)return null;onLast=t;return{t,str:best}}
 
 /* live mic: one shared engine, many listeners */
@@ -1123,20 +1129,39 @@ const MIC_MS=50;// analyse the mic 20 times a second
 function micStart(){
  if(stream)return Promise.resolve(true);if(micPending)return micPending;
  micPending=(async()=>{try{
+  if(await natStart()){stream={native:true};return true}
   const a=ac();stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
   const src=a.createMediaStreamSource(stream),an=a.createAnalyser();an.fftSize=8192;src.connect(an);const buf=new Float32Array(8192);
   const loop=ts=>{raf=requestAnimationFrame(loop);if(ts-last<MIC_MS-4)return;last=ts;an.getFloatTimeDomainData(buf);
    let rms=0;for(let i=4096;i<8192;i++)rms+=buf[i]*buf[i];rms=Math.sqrt(rms/4096);
-   const raw=detectPitch(buf.subarray(4096),a.sampleRate),c=rms>.01?chroma(buf,a.sampleRate):null,single=isSingle(c,raw);
-   const on=onsetIn(buf,a.sampleRate),hit=!!on||rms>.02&&rms>prevRms*1.8;prevRms=rms;// a fresh strum: forget the previous chord at once
+   micEmit(detectPitch(buf.subarray(4096),a.sampleRate),rms>.01?chroma(buf,a.sampleRate):null,rms,onsetIn(buf,a.sampleRate))};
+  raf=requestAnimationFrame(loop);return true}catch(e){stream=null;return false}finally{micPending=null}})();
+ return micPending}
+/* one analysed frame from either engine → every listener */
+function micEmit(raw,c,rms,on,extra){const single=isSingle(c,raw);
+   const hit=!!on||rms>.02&&rms>prevRms*1.8;prevRms=rms;// a fresh strum: forget the previous chord at once
    if(rms>.015)try{if(raw&&single&&raw.clar>.93){const x=69+12*Math.log2(raw.f/440);tuneFeed([(x-Math.round(x))*100])}
     else if(c&&!single){const top=c.pk.filter(([f])=>f>240).sort((x,y)=>y[1]-x[1]).slice(0,5);if(top.length>=3)tuneFeed(top.map(([f])=>{const x=69+12*Math.log2(f/440);return(x-Math.round(x))*100}))}}catch(e){}
    if(c&&!single)ema=ema&&!hit?ema.map((v,i)=>v*.4+c[i]*.6):c;else if(single||rms<.006)ema=null;
-   const fr={raw,p:raw&&(single||raw.clar>.93)?raw:null,ch:c&&!single&&ema?matchChord(ema):null,single,rms,pk:c&&c.pk,on};
-   listeners.forEach(f=>f(fr))};
-  raf=requestAnimationFrame(loop);return true}catch(e){stream=null;return false}finally{micPending=null}})();
- return micPending}
-function micMaybeStop(){if(listeners.size||!stream)return;cancelAnimationFrame(raf);stream.getTracks().forEach(t=>t.stop());stream=null;ema=null}
+   const fr={raw,p:raw&&(single||raw.clar>.93)?raw:null,ch:c&&!single&&ema?matchChord(ema):null,single,rms,pk:c&&c.pk,on,...(extra||{})};
+   listeners.forEach(f=>f(fr))}
+/* native engine (Android app with the GzAudio plugin): AudioRecord + Java DSP + Basic Pitch model.
+   Times come as the phone's monotonic clock; natOff maps them onto performance.now() (smallest observed delay). */
+const mic={native:null,ai:'',bpMs:0,src:''};let natOff=null,natOn=null,natL=[];
+const natT=ns=>natOff+ns/1e9;
+function natClock(now){const o=performance.now()/1000-now/1e9;natOff=natOff==null||o<natOff?o:natOff+1e-5}
+function natOnset(ev){natClock(ev.now);const t=natT(ev.ns);if(t-onLast<.07)return;onLast=t;natOn={t,str:ev.str}}
+function natFrame(ev){natClock(ev.now);const pk=[];if(ev.pk)for(let i=0;i<ev.pk.length;i+=2)pk.push([ev.pk[i],ev.pk[i+1]]);
+ const raw=ev.p?{f:ev.p,clar:ev.c,rms:ev.rms}:null,c=ev.rms>.01&&pk.length?chromaPk(pk):null,on=natOn;natOn=null;let bp=null;
+ if(ev.bp){const s=new Float32Array(88);for(let i=0;i<ev.bp.length;i+=2)s[ev.bp[i]-21]=ev.bp[i+1];bp={t:natT(ev.bpNs),s};mic.bpMs=ev.bpMs;mic.bp=bp}
+ micEmit(raw,c,ev.rms,on,bp?{bp}:null)}
+async function natStart(){const P=nPlug('GzAudio');if(!P||store.get('gz-native',true)===false)return false;
+ try{natL.push(await P.addListener('frame',natFrame));natL.push(await P.addListener('onset',natOnset));
+  const info=await P.start({ai:store.get('gz-ai',true)});mic.native=P;mic.ai=info.ai;mic.src=info.source;natOff=null;engUI();return true}
+ catch(e){natL.forEach(h=>{try{h.remove()}catch(er){}});natL=[];mic.native=null;return false}}
+function micMaybeStop(){if(listeners.size||!stream)return;
+ if(stream.native){try{mic.native.stop()}catch(e){}natL.forEach(h=>{try{h.remove()}catch(er){}});natL=[];mic.native=null}
+ else{cancelAnimationFrame(raf);stream.getTracks().forEach(t=>t.stop())}stream=null;ema=null}
 const ngheL=fr=>{if(fr.raw)showNote(fr.raw);if(fr.rms>.01){if(fr.single)showChord(null,true);else showChord(fr.ch)}};
 $('#micBtn').onclick=async()=>{
  if(listeners.has(ngheL)){listeners.delete(ngheL);micMaybeStop();$('#micBtn').textContent='Bật micro';$('#micMsg').textContent='Đã tắt micro.';return}
@@ -1698,7 +1723,9 @@ const PSONGS=[
 const LV=['Bài đã chép','Dễ','Vừa','Khó'];
 const pa={song:null,ev:[],speed:1,mode:'score',click:true,state:'idle',t:0,last:0,raf:0,rh:[],att:0,used:0,fb:null};
 // mic delay: measured round trip (speaker → mic) from ⏱ Đo độ trễ; half of it when you follow the screen, all of it when you follow the singer's audio
-const latRT=()=>store.get('gz-lat',{rt:.1}).rt,paLag=()=>{try{return ytDrive()?latRT():latRT()/2}catch(e){return latRT()/2}};
+const latRT=()=>store.get('gz-lat',{rt:.1}).rt;
+// native engine: onset times are already the moment sound hit the mic, so only the speaker delay matters (when you follow the singer)
+const paLag=()=>{const vid=(()=>{try{return ytDrive()}catch(e){return false}})();if(mic.native){const L=store.get('gz-latn',null);return .02+(vid?(L?L.out:.1):0)}return vid?latRT():latRT()/2};
 const PA_LAT={get n(){return .08+paLag()},get c(){return .25+paLag()}},PA_BEF=.3,paAfter=e=>e.k==='c'?.6:.42;
 const paKey=s=>s.id+'@'+pa.speed;
 function paBest(s){return store.get('gz-pa',{})[s.id]}
@@ -1715,7 +1742,7 @@ function paOpen(song){paStop();pa.song=song;const sp=song.bpm?60/song.bpm:1;
  $('#paPick').classList.add('hide');$('#paGame').classList.remove('hide');$('#paTitle').textContent=song.n;$('#paDesc').textContent=song.d;$('#paRes').innerHTML='';
  paReset();paDraw();paNext();$('#paGame').scrollIntoView({block:'start'});
  if(song.fromSong){$('#ytMsg').textContent='';const sv=(store.get('gz-yt',{})[ytKey(song.s)]||{}).vid;if(sv&&!(yt.vid===sv&&yt.ready))ytLoad(sv);else if(!sv&&nHttp())$('#ytFindB').click();else ytUI()}else $('#paSing').classList.add('hide')}
-function paReset(){pa.adAt=0;pa.vf=null;pa.attP=null;pa.ev.forEach(e=>{['res','arm','dt','chk','miss','low','heard','semi'].forEach(k=>delete e[k])});Object.assign(pa,{t:pa.song&&pa.ev.length?Math.min(0,pa.ev[0].t-2):0,state:'idle',score:0,combo:0,maxc:0,used:0,att:0,rh:[],fb:null});paHud()}
+function paReset(){pa.adAt=0;pa.vf=null;pa.attP=null;pa.ev.forEach(e=>{['res','arm','dt','chk','miss','low','heard','semi','ai'].forEach(k=>delete e[k])});Object.assign(pa,{t:pa.song&&pa.ev.length?Math.min(0,pa.ev[0].t-2):0,state:'idle',score:0,combo:0,maxc:0,used:0,att:0,rh:[],fb:null});paHud()}
 // adaptive tempo in Chấm điểm: many misses → one step slower, a clean run → one step faster (50% · 75% · 100%)
 const PA_SP=[.5,.75,1];pa.auto=store.get('gz-auto',true);
 function paSetSpeed(v){pa.speed=v;document.querySelectorAll('#paSpeed button').forEach(b=>b.classList.toggle('on',+b.dataset.v===v));try{if(ytDrive()&&pa.state==='play')yt.p.setPlaybackRate(v)}catch(e){}}
@@ -1754,8 +1781,9 @@ function paFrame(ts){pa.raf=requestAnimationFrame(paFrame);const now=ts/1000,dt=
   else if(pa.mode==='score')pa.ev.forEach(e=>{if(!e.res&&pa.t-PA_LAT[e.k]*pa.speed>e.t+paAfter(e)){e.res='miss';pa.combo=0;pa.fb={txt:'Trượt',c:'#E07A5F',t:performance.now()};paHud()}});
   if(pa.t>=pa.end)paFinish()}
  paDraw();paNext()}
-function paMatch(e,fr){if(e.k==='n'){if(!fr.raw||fr.raw.clar<.8)return false;const m=Math.round(69+12*Math.log2(fr.raw.f/440));return m===e.m||Math.abs(m-e.m)===12}
+function paMatch(e,fr){if(e.k==='n'){if(!fr.raw||fr.raw.clar<.8)return false;const m=Math.round(midiOf(fr.raw.f));return m===e.m||Math.abs(m-e.m)===12}
  if(fr.ch&&fr.ch.sc>.65&&baseCh(fr.ch.name)===baseCh(e.c))return true;
+ if(fr.bp&&pa.attR&&fr.bp.t>pa.attR+.1){const S=evShape(e);if(S&&bpChordOk(fr.bp,S.ns))return true}// the model heard the chord's notes
  // right root but the third is silent (a muted string): accept, the string check will say which string
  if(fr.ch&&fr.ch.sc>.65&&fr.pk&&fr.ch.root===baseCh(e.c).replace(/m$/,'')){const r=NAMES.indexOf(fr.ch.root),pcs=new Set();let mx=0;for(const [,v] of fr.pk)if(v>mx)mx=v;
   fr.pk.forEach(([f,v])=>{if(v>mx*.05&&f<450)pcs.add(((Math.round(midiOf(f))%12)+12)%12)});return!pcs.has((r+3)%12)&&!pcs.has((r+4)%12)&&e.k==='c'&&(e.semi=1)}
@@ -1770,12 +1798,24 @@ const paL=fr=>{if(pa.state!=='play'||pa.mode==='demo')return;const now=performan
   if(e.k==='n'&&fr.raw&&fr.single&&now-pa.att<.3){const m=Math.round(midiOf(fr.raw.f));if(m!==e.m&&Math.abs(m-e.m)!==12)e.heard=m}
   if(paMatch(e,fr)){const sd=((pa.attP!=null?pa.attP:ta)-e.t)/pa.speed,dt=Math.abs(sd),perf=!e.semi&&(pa.mode==='wait'||dt<(e.k==='c'?.15:.1));e.res=perf?'perfect':'good';if(pa.mode==='score')e.dt=sd;paVerStart(e,fr,now);pa.used=pa.att;pa.combo++;pa.maxc=Math.max(pa.maxc,pa.combo);
    pa.score+=Math.round((perf?100:60)*(1+Math.min(pa.combo,20)/20));pa.fb={txt:perf?'Hoàn hảo!':'Tốt',c:perf?'#7BD389':'#C9E4A5',t:performance.now()};paHud();break}}};
+function evShape(e){const sh=chShp(e.label)||chShp(e.c);if(!sh)return null;
+ const r1=NAMES.indexOf(baseCh(e.c).replace(/m$/,'')),r0=NAMES.indexOf(baseCh(sh.n).replace(/m$/,'')),shift=r0>=0&&r1>=0&&e.label!==e.c?(r1-r0+12)%12:0;return{sh,shift,ns:chNotes(sh,shift)}}
+// Basic Pitch salience of a MIDI note (a flat or sharp guitar can land on the neighbouring note)
+const bpSal=(bp,m)=>{const s=bp.s,i=m-21;return Math.max(s[i]||0,tuneOff<-25?s[i-1]||0:0,tuneOff>25?s[i+1]||0:0)};
+// with the model every string can be judged except an exact octave of a lower chord note
+function bpCheckable(ns){const on=ns.filter(Boolean);return on.filter(n=>!on.some(l=>l!==n&&l.m<=n.m&&[0,12,24].includes(n.m-l.m)))}
+function bpChordOk(bp,ns){const on=ns.filter(Boolean);if(!on.length)return false;const lo=on.reduce((a,b)=>b.m<a.m?b:a);
+ const pcs=[...new Set(on.map(n=>n.m%12))],got=pcs.filter(pc=>on.some(n=>n.m%12===pc&&bpSal(bp,n.m)>=.2)).length;
+ return bpSal(bp,lo.m)>=.2&&got>=Math.ceil(pcs.length*.66)}
 /* after a chord is accepted, keep listening ~0.3 s to see which strings really rang */
-function paVerStart(e,fr,now){if(pa.vf)paVerify({},1e9);if(e.k!=='c'||!fr.pk)return;const sh=chShp(e.label)||chShp(e.c);if(!sh)return;
- const r1=NAMES.indexOf(baseCh(e.c).replace(/m$/,'')),r0=NAMES.indexOf(baseCh(sh.n).replace(/m$/,'')),shift=r0>=0&&r1>=0&&e.label!==e.c?(r1-r0+12)%12:0;
- const ns=chNotes(sh,shift),chk=chCheckable(ns),win=8192/ac().sampleRate,from=(pa.attR||now)+win-.02;pa.vf={e,from,until:from+.3,ns,shift,chk,seen:new Set(),low:0,fr:0}}
+function paVerStart(e,fr,now){if(pa.vf)paVerify({},1e9);if(e.k!=='c'||!fr.pk&&!fr.bp)return;const S=evShape(e);if(!S)return;const {ns,shift}=S;
+ const ai=!!(mic.native&&mic.ai==='on'),win=mic.native?8192/48000:8192/ac().sampleRate,at=pa.attR||now,from=at+win-.02;
+ pa.vf={e,at,from,until:ai?at+.85:from+.3,ns,shift,chk:chCheckable(ns),seen:new Set(),low:0,fr:0,bchk:bpCheckable(ns),bseen:new Set(),blow:0,bn:0}}
 function paVerify(fr,now){const v=pa.vf;if(!v)return;
- if(now>v.until){if(!v.fr){pa.vf=null;return}v.e.chk=v.chk.map(n=>n.s);v.e.miss=v.chk.filter(n=>!v.seen.has(n.s)).map(n=>n.s);v.e.low=v.low>=2;pa.vf=null;
+ if(fr.bp&&fr.bp.t-.232>=v.at-.03&&fr.bp.t-.232<v.at+.5){v.bn++;v.bchk.forEach(n=>{if(bpSal(fr.bp,n.m)>=.2)v.bseen.add(n.s)});
+  if(v.ns.some((n,i)=>!n&&!v.ns.some(x=>x&&x.m<=OPEN[i].m+v.shift)&&bpSal(fr.bp,OPEN[i].m+v.shift)>=.3))v.blow++}
+ if(now>v.until){if(v.bn){v.e.chk=v.bchk.map(n=>n.s);v.e.miss=v.bchk.filter(n=>!v.bseen.has(n.s)).map(n=>n.s);v.e.low=v.blow>0;v.e.ai=1}
+  else{if(!v.fr){pa.vf=null;return}v.e.chk=v.chk.map(n=>n.s);v.e.miss=v.chk.filter(n=>!v.seen.has(n.s)).map(n=>n.s);v.e.low=v.low>=2}pa.vf=null;
   if(v.e.miss.length)$('#paHeard').textContent=`Đang nghe: ${v.e.label} · dây ${v.e.miss.join(', ')} chưa kêu`;return}
  if(now<v.from||!fr.pk||fr.rms<.01)return;v.fr++;v.chk.forEach(n=>{if(chHeard(fr.pk,n.m))v.seen.add(n.s)});if(v.ns.some(n=>!n)&&chLowExtra(fr.pk,v.ns,v.shift))v.low++}
 const STR_VN=['','Mi cao','Si','Sol','Rê','La','Mi trầm'];
@@ -1840,6 +1880,7 @@ $('#paRes').addEventListener('click',e=>{const b=e.target.closest('[data-fix]');
  if(f.startsWith('cg:')){const [,a,c]=f.split(':');$('#lySeg [data-v=cg]').click();[['#cgA',a,'a'],['#cgB',c,'b']].forEach(([id,v,k])=>{const sel=$(id);if([...sel.options].some(o=>o.value===v)){sel.value=v;cg[k]=v}});try{cgShow()}catch(er){}$('#ly-cg').scrollIntoView({block:'start'})}});
 /* ⏱ measure the speaker → mic delay of this phone: 8 short clicks, find each one in the recording */
 async function latCal(){const b=$('#latB'),msg=$('#paMsg');if(b.disabled)return;paStop();b.disabled=true;
+ if(nPlug('GzAudio')&&store.get('gz-native',true)!==false){try{await latCalNative(b,msg)}finally{b.disabled=false;b.textContent='⏱ Đo độ trễ'}return}
  let st=null;try{const a=ac();st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
   const src=a.createMediaStreamSource(st),an=a.createAnalyser();an.fftSize=32768;src.connect(an);const buf=new Float32Array(an.fftSize),sr=a.sampleRate,res=[];
   msg.textContent='Đang đo: để điện thoại yên, phòng yên tĩnh, không đeo tai nghe…';await new Promise(r=>setTimeout(r,400));
@@ -1853,6 +1894,22 @@ async function latCal(){const b=$('#latB'),msg=$('#paMsg');if(b.disabled)return;
   res.sort((x,y)=>x-y);if(res.length<5){msg.textContent='Không nghe rõ tiếng click. Tháo tai nghe, tăng âm lượng loa rồi đo lại.';return}
   const rt=res[res.length>>1];store.set('gz-lat',{rt,at:Date.now()});msg.textContent=`Đã đo: độ trễ loa → micro của máy này là ${Math.round(rt*1000)} ms. App sẽ tự bù khi chấm Đúng lúc.`}
  catch(e){msg.textContent='Không mở được micro để đo.'}finally{if(st)st.getTracks().forEach(t=>t.stop());b.disabled=false;b.textContent='⏱ Đo độ trễ'}}
+// native engine: play clicks through the web audio output and find each one among the native onsets (true capture times)
+async function latCalNative(b,msg){const ons=[],L=fr=>{if(fr.on)ons.push(fr.on.t)};listeners.add(L);
+ try{if(!await micStart()){msg.textContent='Không mở được micro để đo.';return}
+  const a=ac(),res=[];msg.textContent='Đang đo: để điện thoại yên, phòng yên tĩnh, không đeo tai nghe…';await new Promise(r=>setTimeout(r,500));
+  for(let i=0;i<8;i++){b.textContent=`⏱ ${i+1}/8`;const T=a.currentTime+.15,Tp=performance.now()/1000+.15,o=a.createBufferSource(),sr=a.sampleRate,nb=a.createBuffer(1,Math.round(sr*.012),sr),d=nb.getChannelData(0);
+   for(let j=0;j<d.length;j++)d[j]=(Math.random()*2-1)*(1-j/d.length);o.buffer=nb;const g=a.createGain();g.gain.value=.9;o.connect(g).connect(a.destination);o.start(T);
+   await new Promise(r=>setTimeout(r,700));const hit=ons.find(t=>t>Tp-.01&&t<Tp+.6);if(hit)res.push(hit-Tp)}
+  res.sort((x,y)=>x-y);if(res.length<5){msg.textContent='Không nghe rõ tiếng click. Tháo tai nghe, tăng âm lượng loa rồi đo lại.';return}
+  const out=res[res.length>>1];store.set('gz-latn',{out,at:Date.now()});msg.textContent=`Đã đo (bộ nghe native): loa trễ ${Math.round(out*1000)} ms, micro đã được bù chính xác. App sẽ tự bù khi chấm Đúng lúc.`}
+ finally{listeners.delete(L);micMaybeStop()}}
+/* which listening engine is running, and the AI switch (only in the Android app with the native plugin) */
+function engUI(){const has=!!nPlug('GzAudio'),el=$('#paEng');if(!el)return;$('#paAiL').classList.toggle('hide',!has);
+ el.textContent=mic.native?`Bộ nghe: native${mic.src==='unprocessed'?' (âm thô)':''}${mic.ai==='on'?` · 🤖 AI Basic Pitch${mic.bpMs?` ${mic.bpMs} ms`:''}`:mic.ai&&mic.ai.startsWith('error')?' · AI lỗi, dùng cách thường':''}`:has?'Bộ nghe: native (bật khi bắt đầu)':'Bộ nghe: web'}
+$('#paAi').checked=store.get('gz-ai',true);
+$('#paAi').onchange=async e=>{store.set('gz-ai',e.target.checked);try{if(mic.native){const i=await mic.native.setAi({on:e.target.checked});mic.ai=e.target.checked?i.ai:'off'}}catch(er){}engUI()};
+setInterval(()=>{if(mic.native&&location.hash==="#luyen")engUI()},2000);setTimeout(engUI,0);// nPlug is declared further down
 $('#latB').onclick=latCal;
 $('#paGo').onclick=paStart;$('#paRestart').onclick=()=>{paStop();paReset();paDraw();paNext();$('#paRes').innerHTML='';paStart()};
 const paSeg=(id,f)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$(id).querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));f(b.dataset.v)});

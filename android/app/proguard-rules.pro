@@ -19,3 +19,7 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
+
+# native audio engine and the on-device note model
+-keep class org.tensorflow.lite.** { *; }
+-keep class vn.guitarzero.app.audio.** { *; }
