@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <script>
-var GZ_VER=2026120606;
+var GZ_VER=2026120607;
 // auto-update: a newer copy of this page downloaded from GitHub runs instead of the bundled one
 (function(){try{var o=JSON.parse(localStorage.getItem('gz-code')||'null');if(!o||!(o.v>GZ_VER))return;
  var n=+localStorage.getItem('gz-try')||0;if(n>=3){localStorage.setItem('gz-bad',o.v);localStorage.removeItem('gz-code');localStorage.setItem('gz-try','0');return}// it kept failing: back to the bundled copy
@@ -261,6 +261,9 @@ button.lnk{background:none;border:0;padding:0;min-height:0;color:var(--brass);fo
 .songsug{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}.sgi{display:flex;flex-direction:column;gap:2px;text-align:left;padding:8px 10px;border-radius:14px;min-height:64px}
 .sgi b{font-size:14px;line-height:1.2}.sgi small{font-size:12px;color:var(--soft);font-weight:400}.sgi.rd small{color:var(--ok);font-weight:600}
 .btnlike{display:inline-flex;align-items:center;padding:8px 14px;border:1px solid var(--line2);border-radius:12px;font-weight:600;cursor:pointer;min-height:44px}
+.hacbox{border:1px dashed var(--line2);border-radius:14px;padding:10px;margin-bottom:10px}#hacRes{display:grid;gap:6px;margin-top:6px}.hacit{display:flex;flex-direction:column;text-align:left;gap:2px;padding:8px 10px}.hacit small{color:var(--soft);font-weight:400}
+.palyr{background:#1B100A;border-radius:12px;padding:10px 12px;margin:6px 0;min-height:54px}.palyr .lyc{font-size:19px;line-height:1.25;color:#fff}.palyr .lyn{font-size:15px;color:#9C8B78;margin-top:6px}
+.lw{display:inline-flex;flex-direction:column;vertical-align:bottom;white-space:pre-wrap;max-width:100%}.lw i{font-style:normal;font-weight:800;font-size:.75em;color:#F2B35C;min-height:1.1em}.lw.on{color:#7BD389}.lw.on i{color:#7BD389;text-decoration:underline}.lw.past{color:#BCA996}.lyn .lw i{color:#8C7A66}
 </style>
 </head>
 <body>
@@ -363,11 +366,13 @@ button.lnk{background:none;border:0;padding:0;min-height:0;color:var(--brass);fo
 <div class="seg" id="lySeg" style="margin-bottom:12px"><button data-v="song" class="on">🎵 Bài hát theo tiến độ</button><button data-v="pa">▶ Chơi theo bài</button><button data-v="cg">Đổi hợp âm</button><button data-v="fq">Nhớ cần đàn</button><button data-v="ear">Luyện tai</button><button data-v="cf">Tìm tên hợp âm</button></div>
 <div class="lypane card" id="ly-song"><h3>🎵 Bài hát theo tiến độ</h3>
  <p class="msg">Chọn bài và đoạn rồi chơi như trò chơi: hợp âm chạy tới vạch cam, app nghe micro và chấm điểm. Thứ tự hợp âm lấy từ bản hợp âm thật của bài trên Hợp Âm Chuẩn; hợp âm khó được đổi về thế dễ. Bài nào bạn đã học đủ hợp âm sẽ lên đầu.</p>
+ <div class="hacbox"><b>🔎 Tìm bài bất kỳ</b><div class="row" style="gap:6px;margin-top:6px"><input id="hacQ" placeholder="Tên bài, ví dụ: hãy trao cho anh" style="flex:1"><button class="primary" id="hacGo">Tìm</button></div>
+  <div id="hacRes"></div></div>
  <div class="seg" id="songLang"><button data-v="vi">Tiếng Việt</button><button data-v="en">Tiếng Anh</button><button data-v="my">Bài của tôi</button></div>
  <label class="msg" style="display:block;margin-top:8px"><input type="checkbox" id="songReady"> Chỉ hiện bài đánh được ngay</label>
  <p class="msg" id="songSum"></p>
  <div id="songMy" class="hide">
-  <p class="msg">Muốn đánh bài khác? <b>1.</b> Gõ tên bài rồi bấm Tìm trên Hợp Âm Chuẩn. <b>2.</b> Mở bài, chọn và sao chép cả bản hợp âm. <b>3.</b> Dán vào ô bên dưới, bấm Tạo trò chơi. App giữ đúng thứ tự hợp âm trong bản bạn dán.</p>
+  <p class="msg">Trong app Android, ô Tìm bài bất kỳ ở trên tự lấy hợp âm. Nếu không được thì làm tay: <b>1.</b> Gõ tên bài rồi bấm Tìm trên Hợp Âm Chuẩn. <b>2.</b> Mở bài, chọn và sao chép cả bản hợp âm. <b>3.</b> Dán vào ô bên dưới, bấm Tạo trò chơi. App giữ đúng thứ tự hợp âm trong bản bạn dán.</p>
   <div class="row" style="gap:6px"><input id="myName" placeholder="Tên bài" style="flex:1"><button id="myFind">Tìm trên Hợp Âm Chuẩn</button></div>
   <textarea id="mySheet" rows="6" placeholder="Dán bản hợp âm vào đây, ví dụ: [Am]Lời bài [F]hát..." style="width:100%;margin-top:6px"></textarea>
   <div class="row" style="gap:6px;margin-top:6px"><label class="msg">BPM <input id="myBpm" type="number" value="80" min="40" max="200" style="width:70px"></label>
@@ -382,6 +387,7 @@ button.lnk{background:none;border:0;padding:0;min-height:0;color:var(--brass);fo
  <div id="paGame" class="chal hide">
   <div class="row" style="justify-content:space-between;gap:8px"><button id="paBack" class="dkb">← Chọn bài</button><span id="paScore" class="msg" style="color:#E5D6C3"></span></div>
   <h3 id="paTitle" style="margin:8px 0 2px"></h3><p class="msg" id="paDesc" style="color:#D8C7B2;margin-top:0"></p>
+  <div id="paLyr" class="palyr hide"></div>
   <canvas id="paCv" aria-label="Làn nốt chạy"></canvas>
   <div class="now panext"><div><small>Tiếp theo</small><b id="paNow">–</b><span id="paSub"></span><span id="paHeard" class="heardp"></span></div><div id="paDg" class="chd"></div></div>
   <div class="row" style="gap:6px"><div class="seg dk" id="paMode"><button data-v="score" class="on">Chấm điểm</button><button data-v="wait">Chờ tôi</button><button data-v="demo">Xem mẫu</button></div></div>
@@ -1718,7 +1724,7 @@ function paDraw(){const cv=$('#paCv');if(!cv||!pa.song||cv.offsetParent===null)r
  if(pa.state==='count'){g.fillStyle='#fff';g.font='bold 54px system-ui,sans-serif';g.fillText(String(Math.max(1,Math.ceil((pa.cnt-pa.t)/paBeat()))),W/2,top+2.5*lh+18)}
  if(pa.state==='pause'){g.fillStyle='#fff';g.font='bold 22px system-ui,sans-serif';g.fillText('Tạm dừng',W/2,top+2.5*lh+8)}
  g.textAlign='left'}
-function paNext(){const e=pa.ev.find(e=>!e.res&&e.t>=pa.t-.4)||pa.ev.find(e=>!e.res);const key=e?e.t+e.k:'';if(pa.nk===key)return;pa.nk=key;
+function paNext(){const e=pa.ev.find(e=>!e.res&&e.t>=pa.t-.4)||pa.ev.find(e=>!e.res);const key=e?e.t+e.k:'';if(pa.nk===key)return;pa.nk=key;try{paLyr(e)}catch(er){}
  if(!e){$('#paNow').textContent='–';$('#paSub').textContent='';$('#paDg').innerHTML='';return}
  if(e.k==='c'){$('#paNow').textContent=e.label;const c=CHORDS.find(x=>x.n===e.label);$('#paDg').innerHTML=c?diagram(c,true):'';$('#paSub').textContent=c?c.t:''}
  else{$('#paNow').textContent=NAMES[e.m%12];$('#paSub').textContent=`Dây ${e.s} · ${e.fd?'phím '+e.fd:'buông'}`;$('#paDg').innerHTML=''}}
@@ -2022,10 +2028,10 @@ const normN=n=>{const m=n.match(/^([A-G][#b]?)(.*)$/);return(ENH[m[1]]||m[1])+m[
 const CH_LES={Em:'em-am',Am:'em-am',C:'c-g',G:'c-g',G7:'c-g',C7:'c-g',D:'d-a-e',A:'d-a-e',E:'d-a-e',Dm:'d-a-e',E7:'d-a-e',A7:'d-a-e',D7:'d-a-e',B7:'d-a-e'};
 const chLes=c=>CH_LES[c]||'barre';
 const SECN=t=>{t=t.toUpperCase();return/ĐK|DK|Đ\.K|CHORUS/.test(t)?(/PRE/.test(t)?'Tiền điệp khúc':'Điệp khúc'):/INTRO/.test(t)?'Dạo đầu':/BRIDGE/.test(t)?'Cầu nối':/OUTRO/.test(t)?'Kết':/VERSE/.test(t)?'Lời'+(t.match(/\d/)?' '+t.match(/\d/)[0]:''):'Đoạn'};
-function songSecs(L){const secs=[];let cur=null;
+function songSecs(L){const secs=[];let cur=null,k=0;
  L.split('|').forEach(x=>{x=x.trim();if(!x)return;
   if(x[0]==='#'){const rest=x.slice(1).replace(/[():]/g,' ').trim();if(!rest.split(/\s+/).every(t=>CHRE.test(t))||!rest){cur={t:SECN(rest),l:[]};secs.push(cur);return}x=rest}
-  const cs=x.split(/\s+/).filter(t=>CHRE.test(t)).map(simp).filter(Boolean);if(!cs.length)return;if(!cur){cur={t:'Lời 1',l:[]};secs.push(cur)}cur.l.push(cs)});
+  const cs=x.split(/\s+/).filter(t=>CHRE.test(t)).map(simp).filter(Boolean);if(!cs.length)return;cs.li=k++;if(!cur){cur={t:'Lời 1',l:[]};secs.push(cur)}cur.l.push(cs)});
  let out=secs.filter(s=>s.l.length);
  // long charts without markers: split into parts of 8 lines
  if(out.length===1&&out[0].l.length>10){const l=out[0].l;out=[];for(let i=0;i<l.length;i+=8)out.push({t:'Phần '+(i/8+1),l:l.slice(i,i+8)})}
@@ -2033,13 +2039,14 @@ function songSecs(L){const secs=[];let cur=null;
 function songInfo(s){if(!s._sec)s._sec=songSecs(s.L);const set=[...new Set(s._sec.flatMap(x=>x.l.flat()))];
  const miss=[...new Set(set.map(chLes))].filter(id=>!passed({id})).sort((a,b)=>L.findIndex(l=>l.id===a)-L.findIndex(l=>l.id===b));return{set,miss,secs:s._sec,ready:!miss.length}}
 function songGame(s,k,src){const info=songInfo(s),secs=k<0?info.secs:[info.secs[k]],bpm=s.bpm||RH_BPM[s.rh]||80,per=s.beats||4,ev=[];let b=0;
- secs.forEach(x=>x.l.forEach(line=>line.forEach(c=>{for(let j=0;j<per;j+=2){ev.push({b,k:'c',c:normN(c),label:c,d:2});b+=2}})));
- return{id:`song:${src}:${k}`,n:`${s.n} · ${k<0?'Cả bài':info.secs[k].t}`,lv:0,bpm,fromSong:1,
+ secs.forEach(x=>x.l.forEach(line=>line.forEach((c,ci)=>{for(let j=0;j<per;j+=2){ev.push({b,k:'c',c:normN(c),label:c,d:2,li:line.li,ci});b+=2}})));
+ return{id:`song:${src}:${k}`,n:`${s.n} · ${k<0?'Cả bài':info.secs[k].t}`,lv:0,bpm,fromSong:1,Y:s.Y||null,url:s.url||'',
   d:`${s.a||'Bài của bạn'}${s.rh?` · điệu ${RH_VN[s.rh]||s.rh}`:''} · ${bpm} BPM. Thứ tự hợp âm đúng theo bản hợp âm${s.url?' trên Hợp Âm Chuẩn':' bạn dán'}; mỗi hợp âm quạt ${per/2} lần, ở phách 1${per>2?' và 3':''}. Hợp âm khó đã được đổi về thế dễ (Cmaj7 → C, Am7 → Am, G/B → G).`,ev}}
 // ---- my songs: paste a chord sheet ([Am]lời... or chord lines) and play it
 const mySongs=()=>store.get('gz-mysongs',[]);
-function parseSheet(txt){const lines=[];txt.split(/\r?\n/).forEach(raw=>{const br=[...raw.matchAll(/\[([^\]]+)\]/g)].map(m=>m[1].trim()).filter(t=>CHRE.test(t));
-  if(br.length){lines.push(br.join(' '));return}const tk=raw.trim().split(/\s+/).filter(Boolean);if(tk.length&&tk.every(t=>CHRE.test(t)))lines.push(tk.join(' '));
+let sheetY=[];
+function parseSheet(txt){const lines=[];sheetY=[];txt.split(/\r?\n/).forEach(raw=>{const br=[...raw.matchAll(/\[([^\]]+)\]/g)].map(m=>m[1].trim()).filter(t=>CHRE.test(t));
+  if(br.length){lines.push(br.join(' '));const sg=[['','']];raw.split(/(\[[^\]]+\])/).forEach(x=>{const m=x.match(/^\[([^\]]+)\]$/);if(m&&CHRE.test(m[1].trim()))sg.push([m[1].trim(),'']);else sg[sg.length-1][1]+=x});sheetY.push({r:br.join(' '),s:sg.filter(q=>q[0]||q[1].trim())});return}const tk=raw.trim().split(/\s+/).filter(Boolean);if(tk.length&&tk.every(t=>CHRE.test(t)))lines.push(tk.join(' '));
   else if(/^\s*\[?\s*(đk|ĐK|chorus|verse|intro|bridge|điệp khúc)/i.test(raw)&&raw.length<30)lines.push('#'+raw.replace(/[\[\]|]/g,'').trim())});return lines.join('|')}
 // ---- UI
 let songLang=store.get('gz-lang','vi'),songOnlyReady=false;
@@ -2066,7 +2073,19 @@ function songSuggest(){const host=$('#songSug');if(!host)return;const list=songS
  const box=host.querySelector('.songsug');box.innerHTML=list.map(([s,src])=>{const r=songInfo(s).ready;return`<button class="sgi ${r?'rd':''}" data-song="${src}" data-sec="0"><b></b><small>${r?'▶ Đánh được ngay':'Cần học thêm '+songInfo(s).miss.length+' bài'}</small></button>`}).join('');
  box.querySelectorAll('.sgi b').forEach((b,i)=>b.textContent=list[i][0].n)}
 function songFind(src){return String(src).startsWith('my')?mySongs()[+String(src).slice(2)]:SONGS[+src]}
-function songPlay(src,k){const s=songFind(src);if(!s)return;location.hash='#luyen';$('#lySeg [data-v=pa]').click();paOpen(songGame(s,k,src))}
+async function songPlay(src,k){const s=songFind(src);if(!s)return;
+ if(!s.Y&&s.url){const cache=store.get('gz-lyr',{});if(cache[s.url])s.Y=cache[s.url];
+  else if(nHttp()){$('#songSum').textContent='Đang lấy lời bài hát…';try{const f=await hacSong({url:s.url,n:s.n,a:s.a});s.Y=lyrAlign(s.L,f.YR);cache[s.url]=s.Y;store.set('gz-lyr',cache)}catch(e){}}}
+ location.hash='#luyen';$('#lySeg [data-v=pa]').click();paOpen(songGame(s,k,src))}
+// lyrics lines (fetched or pasted) matched to the chart's chord lines by their chord sequence
+function lyrAlign(L,Y){const out=[];let p=0;L.split('|').forEach(x=>{x=x.trim();if(!x||x[0]==='#'&&!x.slice(1).trim().split(/\s+/).every(t=>CHRE.test(t)))return;
+ const r=x.replace(/^#/,'').split(/\s+/).filter(t=>CHRE.test(t)).join(' ');if(!r)return;let i=p;while(i<Y.length&&Y[i].r!==r)i++;if(i<Y.length){out.push(Y[i].s);p=i+1}else out.push(null)});return out}
+function lyrLine(sg,hot){let n=-1;return sg.map(([c,t])=>{if(c)n++;const on=c&&n===hot,past=hot!=null&&c&&n<hot;t=t.replace(/\s+/g,' ');return`<span class="lw${on?' on':''}${past?' past':''}"><i>${c?esc(c):'&nbsp;'}</i>${esc(t)||'&nbsp;'}</span>`}).join('')}
+function paLyr(e){const box=$('#paLyr');if(!box)return;const Y=pa.song&&pa.song.Y;
+ if(!pa.song||!pa.song.fromSong){box.classList.add('hide');return}box.classList.remove('hide');
+ if(!Y||!Y.some(Boolean)){box.innerHTML=`<p class="msg" style="color:#D8C7B2;margin:0">Lời bài hát hiện ở đây khi mở bài trong app Android (app lấy lời từ Hợp Âm Chuẩn).${pa.song.url?` <a href="https://hopamchuan.com/song/${pa.song.url}" target="_blank" rel="noopener" style="color:#F2B35C">Xem lời trên Hợp Âm Chuẩn</a>`:''}</p>`;return}
+ if(!e||e.li==null){box.innerHTML='';return}const cur=Y[e.li],nx=Y.slice(e.li+1).find(Boolean);
+ box.innerHTML=`<div class="lyc">${cur?lyrLine(cur,e.ci):'<span class="lw"><i>'+esc(e.label)+'</i>(dạo nhạc)</span>'}</div>${nx?`<div class="lyn">${lyrLine(nx,null)}</div>`:''}`}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-song]');if(b&&(b.closest('#ly-song')||b.closest('#songSug'))){songPlay(b.dataset.song,+b.dataset.sec);return}
  const le=e.target.closest('[data-les]');if(le&&le.closest('#ly-song')){location.hash='#hoc';setTimeout(()=>openLesson(+le.dataset.les),50);return}
  if(e.target.id==='songAll'){location.hash='#luyen';$('#lySeg [data-v=song]').click();return}
@@ -2075,12 +2094,13 @@ $('#songLang').addEventListener('click',e=>{const b=e.target.closest('button');i
 $('#songReady').onchange=e=>{songOnlyReady=e.target.checked;songRender()};
 $('#myAdd').onclick=()=>{const name=$('#myName').value.trim(),L2=parseSheet($('#mySheet').value);
  if(!L2){$('#myMsg').textContent='Không tìm thấy hợp âm nào. Hãy dán cả bản hợp âm, có các hợp âm dạng [Am] hoặc dòng hợp âm riêng.';return}
- const a=mySongs();a.unshift({n:name||'Bài của tôi',a:'',lang:'my',rh:'',bpm:+$('#myBpm').value||80,beats:+$('#myBeats').value||4,L:L2});store.set('gz-mysongs',a);
+ const a=mySongs();const ns={n:name||'Bài của tôi',a:'',lang:'my',rh:'',bpm:+$('#myBpm').value||80,beats:+$('#myBeats').value||4,L:L2};if(sheetY.length)ns.Y=lyrAlign(L2,sheetY);a.unshift(ns);store.set('gz-mysongs',a);
  const n=songSecs(L2).reduce((t,x)=>t+x.l.flat().length,0);$('#myMsg').textContent=`Đã tạo trò chơi với ${n} hợp âm.`;$('#mySheet').value='';$('#myName').value='';songRender()};
 $('#myFind').onclick=()=>{const q=$('#myName').value.trim();if(!q){$('#myMsg').textContent='Gõ tên bài vào ô Tên bài trước.';return}window.open('https://hopamchuan.com/search?q='+encodeURIComponent(q),'_blank')};
 $('#paBack').addEventListener('click',()=>{if(pa.song&&pa.song.fromSong)$('#lySeg [data-v=song]').click()});
 songRender();
 addEventListener('hashchange',()=>{if(location.hash==='#luyen')songRender()});
+
 /* ---------- progress backup: copied to the phone's own storage and to a file, plus a code you can paste back ---------- */
 const BK_SKIP=/^gz-(code|try|bad|upd-t|bak-t|bak-f)$/;
 const nPlug=n=>{try{const p=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins[n];return p&&Capacitor.isPluginAvailable&&!Capacitor.isPluginAvailable(n)?null:p}catch(e){return null}};
@@ -2120,6 +2140,33 @@ $('#bkPaste').onclick=()=>{const b=$('#bkBox');if(b.classList.contains('hide')||
 $('#bkPick').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>bkRestore(bkRead(t)));e.target.value=''};
 bkStatus();
 
+// ---- search Hợp Âm Chuẩn from inside the Android app (native HTTP is not blocked by CORS like a browser)
+const nHttp=()=>nPlug('CapacitorHttp');
+async function hacGet(url){const H=nHttp();if(!H)throw new Error('web');const r=await H.get({url,headers:{Accept:'text/html'},responseType:'text'});
+ if(r.status!==200)throw new Error('HTTP '+r.status);return new DOMParser().parseFromString(typeof r.data==='string'?r.data:String(r.data),'text/html')}
+async function hacSearch(q){const doc=await hacGet('https://hopamchuan.com/search?q='+encodeURIComponent(q));
+ return[...doc.querySelectorAll('.song-title-singers')].map(d=>{const a=d.querySelector('a.song-title'),m=a&&(a.getAttribute('href')||'').match(/\/song\/(\d+\/[^/?#]+\/)/);
+  return m&&{url:m[1],n:a.textContent.trim(),a:[...d.querySelectorAll('.song-singers a')].map(x=>x.textContent.trim()).join(', ')}}).filter(Boolean).slice(0,12)}
+async function hacSong(it){const doc=await hacGet('https://hopamchuan.com/song/'+it.url),lines=[],Y=[];
+ doc.querySelectorAll('.chord_lyric_line').forEach(d=>{const cs=[...d.querySelectorAll('.hopamchuan_chord')].map(x=>x.textContent.trim()).filter(t=>CHRE.test(t)),txt=d.textContent.trim();
+  if(cs.length){lines.push(cs.join(' '));const sg=[['','']];d.childNodes.forEach(nd=>{if(nd.nodeType!==1){sg[sg.length-1][1]+=nd.textContent;return}const ch=nd.querySelector&&nd.querySelector('.hopamchuan_chord');
+   if(ch&&CHRE.test(ch.textContent.trim()))sg.push([ch.textContent.trim(),'']);else if(!ch)sg[sg.length-1][1]+=nd.textContent});Y.push({r:cs.join(' '),s:sg.filter(q=>q[0]||q[1].trim())})}
+  else if(txt.length<40&&/^[\[(]?\s*(đk|đ\.k|dk|chorus|pre-chorus|verse|intro|bridge|outro|điệp khúc)/i.test(txt))lines.push('#'+txt.replace(/[\[\]|]/g,''))});
+ const r=doc.querySelector('[data-rhythm]'),rh=r?r.getAttribute('data-rhythm'):'';if(!lines.length)throw new Error('empty');
+ const L2=lines.join('|');return{n:it.n,a:it.a,lang:'my',rh:RH_BPM[rh]?rh:'',url:it.url,L:L2,Y:lyrAlign(L2,Y),YR:Y}}
+let hacList=[];
+$('#hacGo').onclick=async()=>{const q=$('#hacQ').value.trim(),box=$('#hacRes');if(!q){box.innerHTML='<p class="msg">Gõ tên bài hoặc tên ca sĩ.</p>';return}
+ if(!nHttp()){box.innerHTML='<p class="msg">Bản web không tự lấy được, vì trình duyệt chặn đọc trang của web khác. Trong app Android thì app tự tìm và lấy luôn. Ở đây, hãy dùng mục Bài của tôi để dán bản hợp âm.</p>';return}
+ box.innerHTML='<p class="msg">Đang tìm…</p>';
+ try{hacList=await hacSearch(q)}catch(e){box.innerHTML=`<p class="msg">Không tìm được (${e.message}). Kiểm tra mạng rồi thử lại.</p>`;return}
+ if(!hacList.length){box.innerHTML='<p class="msg">Không thấy bài nào. Thử gõ tên khác, không cần dấu.</p>';return}
+ box.innerHTML='<p class="msg">Chọn đúng bài, app sẽ lấy hợp âm và tạo trò chơi:</p>'+hacList.map((x,i)=>`<button class="hacit" data-hi="${i}"><b></b><small></small></button>`).join('');
+ box.querySelectorAll('.hacit').forEach((b,i)=>{b.querySelector('b').textContent=hacList[i].n;b.querySelector('small').textContent=hacList[i].a})};
+$('#hacQ').addEventListener('keydown',e=>{if(e.key==='Enter')$('#hacGo').click()});
+$('#hacRes').addEventListener('click',async e=>{const b=e.target.closest('[data-hi]');if(!b)return;const it=hacList[+b.dataset.hi];b.disabled=true;b.querySelector('small').textContent='Đang lấy hợp âm…';
+ try{const s=await hacSong(it);delete s.YR;const a=mySongs().filter(x=>x.url!==s.url);a.unshift(s);store.set('gz-mysongs',a);
+  const n=songSecs(s.L).reduce((t,x)=>t+x.l.flat().length,0);$('#hacRes').innerHTML=`<p class="msg ok">✓ Đã lấy ${n} hợp âm của “<span></span>”. Bài đã vào mục Bài của tôi.</p>`;$('#hacRes span').textContent=s.n;
+  songLang='my';store.set('gz-lang','my');songRender()}catch(err){b.disabled=false;b.querySelector('small').textContent='Không lấy được hợp âm bài này, chọn bản khác.'}});
 /* ---------- auto-update (Android app) ---------- */
 try{localStorage.setItem('gz-try','0')}catch(e){}// this copy started fine
 const UPD_URL='https://raw.githubusercontent.com/quocdat16610-web/GuitarZero/main/docs/index.html';
