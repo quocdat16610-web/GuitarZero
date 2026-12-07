@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <script>
-var GZ_VER=2026120704;
+var GZ_VER=2026120705;
 // auto-update: a newer copy of this page downloaded from GitHub runs instead of the bundled one
 (function(){try{var o=JSON.parse(localStorage.getItem('gz-code')||'null');if(!o||!(o.v>GZ_VER))return;
  var n=+localStorage.getItem('gz-try')||0;if(n>=3){localStorage.setItem('gz-bad',o.v);localStorage.removeItem('gz-code');localStorage.setItem('gz-try','0');return}// it kept failing: back to the bundled copy
@@ -1906,7 +1906,7 @@ async function latCalNative(b,msg){const ons=[],L=fr=>{if(fr.on)ons.push(fr.on.t
  finally{listeners.delete(L);micMaybeStop()}}
 /* which listening engine is running, and the AI switch (only in the Android app with the native plugin) */
 function engUI(){const has=!!nPlug('GzAudio'),el=$('#paEng');if(!el)return;$('#paAiL').classList.toggle('hide',!has);
- el.textContent=mic.native?`${mic.apk?`[APK ${String(mic.apk).replace(/^1\./,'bản ')}] `:''}Bộ nghe: native${mic.src==='unprocessed'?' (âm thô)':''}${mic.ai==='on'?` · 🤖 AI Basic Pitch${mic.be?` (${mic.be.toUpperCase()})`:''}${mic.bpMs?` ${mic.bpMs} ms`:' (đàn vài cái để AI chạy)'}${mic.be?` · thử: CPU ${mic.cpuMs} ms, GPU ${mic.gpuMs>0?mic.gpuMs+' ms':mic.gpuNote||'không chạy được'}`:''}`:mic.ai==='loading'?' · AI đang nạp và thử CPU/GPU…':mic.ai&&mic.ai.startsWith('error')?` · AI lỗi (${mic.ai.slice(7)}), dùng cách thường`:store.get('gz-ai',true)?' · AI đang nạp…':' · AI tắt'}`:has?'Bộ nghe: native (bật khi bắt đầu)':'Bộ nghe: web'}
+ el.textContent=mic.native?`${mic.apk?`[APK ${String(mic.apk).replace(/^1\./,'bản ')}] `:''}Bộ nghe: native${mic.src==='unprocessed'?' (âm thô)':''}${mic.ai==='on'?` · 🤖 AI Basic Pitch${mic.be?` (${mic.be.toUpperCase()})`:''}${mic.bpMs?` ${mic.bpMs} ms`:' (đàn vài cái để AI chạy)'}${mic.be?` · thử: CPU ${mic.cpuMs} ms, GPU ${mic.gpuMs>0?mic.gpuMs+' ms':mic.gpuNote||'không chạy được'}`:''}`:mic.ai==='loading'?' · AI đang nạp và thử CPU/GPU…':mic.ai&&mic.ai.startsWith('error')?` · AI lỗi (${mic.ai.slice(7)}), dùng cách thường`:store.get('gz-ai',true)?' · AI đang nạp…':' · AI tắt'}${mic.ai==='on'&&mic.bpMs&&!mic.be?' · ⚠️ APK cũ (chưa có GPU): cài APK mới nhất ở trang Releases của GuitarZero trên GitHub':''}`:has?'Bộ nghe: native (bật khi bắt đầu)':'Bộ nghe: web'}
 $('#paAi').checked=store.get('gz-ai',true);
 $('#paAi').onchange=async e=>{store.set('gz-ai',e.target.checked);try{if(mic.native){const i=await mic.native.setAi({on:e.target.checked});mic.ai=e.target.checked?i.ai:'off'}}catch(er){}engUI()};
 // the model loads in the background after start: ask the plugin for its real state
