@@ -76,6 +76,7 @@ public class GzAudioPlugin extends Plugin {
         JSObject o = new JSObject();
         o.put("sr", sr); o.put("hop", hop); o.put("source", source); o.put("ai", aiState);
         GzPitchModel m = model;
+        try { o.put("apk", getContext().getPackageManager().getPackageInfo(getContext().getPackageName(), 0).versionName); } catch (Exception ignored) {}
         if (m != null) { o.put("backend", m.backend); o.put("cpuMs", m.cpuMs); o.put("gpuMs", m.gpuMs); o.put("gpuNote", m.gpuNote); }
         return o;
     }
@@ -186,6 +187,8 @@ public class GzAudioPlugin extends Plugin {
             JSArray a = new JSArray();
             for (int k = 0; k < bp.length; k++) if (bp[k] >= 0.1f) { a.put(GzPitchModel.LOW_MIDI + k); a.put(Math.round(bp[k] * 100) / 100.0); }
             o.put("bp", a); o.put("bpNs", bpNs); o.put("bpMs", bpMs);
+            GzPitchModel m = model;
+            if (m != null) { o.put("be", m.backend); o.put("cpuMs", m.cpuMs); o.put("gpuMs", m.gpuMs); o.put("gpuNote", m.gpuNote); }
         }
         notifyListeners("frame", o);
     }
