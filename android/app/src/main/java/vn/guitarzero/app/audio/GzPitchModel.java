@@ -24,7 +24,7 @@ public final class GzPitchModel {
     public int nIn = 33280;
     private final Interpreter tfl;
     private GpuDelegate gpu;
-    private final ByteBuffer in;
+    private ByteBuffer in;
     private final int nOut;
     private final int[][] shapes;
     private int noteIdx = -1;
@@ -38,14 +38,14 @@ public final class GzPitchModel {
     /** must be created and run on the same thread (the GPU delegate requires it) */
     public GzPitchModel(Context c) throws IOException {
         ByteBuffer model = asset(c, "nmp.tflite");
-        in = ByteBuffer.allocateDirect(43844 * 4).order(ByteOrder.nativeOrder()); // room for either model size
         Interpreter.Options o = new Interpreter.Options();
         o.setNumThreads(Math.max(2, Math.min(4, Runtime.getRuntime().availableProcessors() / 2)));
         if ("cpu".equals(sChoice)) {
-            tfl = new Interpreter(model, o); backend = "cpu"; cpuMs = sCpu; gpuMs = sGpu; gpuNote = sNote;
+            tfl = new Interpreter(model, o); sizeInput(tfl); backend = "cpu"; cpuMs = sCpu; gpuMs = sGpu; gpuNote = sNote;
             nOut = tfl.getOutputTensorCount(); shapes = new int[nOut][]; initOutputs(); return;
         }
         Interpreter cpu = "gpu".equals(sChoice) ? null : new Interpreter(model, o);
+        if (cpu == null) gpuNote = sNote;
         cpuMs = cpu != null ? bench(cpu) : sCpu;
         Interpreter g = null;
         try {
@@ -68,6 +68,7 @@ public final class GzPitchModel {
             if (g != null) g.close();
             if (gpu != null) { gpu.close(); gpu = null; }
         }
+        sizeInput(tfl);
         sChoice = backend; sCpu = cpuMs; sGpu = gpuMs; sNote = gpuNote;
         nOut = tfl.getOutputTensorCount();
         shapes = new int[nOut][];
@@ -83,12 +84,18 @@ public final class GzPitchModel {
         }
     }
 
+    /** the input buffer must be exactly the size of the model's input tensor, or TFLite refuses it */
+    private void sizeInput(Interpreter t) {
+        nIn = t.getInputTensor(0).shape()[1];
+        if (in == null || in.capacity() != nIn * 4) in = ByteBuffer.allocateDirect(nIn * 4).order(ByteOrder.nativeOrder());
+    }
+
     /** one warm-up run, then the average of two timed runs, in ms */
     private int bench(Interpreter t) {
-        nIn = t.getInputTensor(0).shape()[1];
-        float[] x = new float[nIn];
-        for (int i = 0; i < nIn; i++) x[i] = (float) (0.1 * Math.sin(i * 0.0627)); // a 220 Hz tone
-        in.rewind(); for (float v : x) in.putFloat(v); in.rewind();
+        sizeInput(t);
+        in.clear();
+        for (int i = 0; i < nIn; i++) in.putFloat((float) (0.1 * Math.sin(i * 0.0627))); // a 220 Hz tone
+        in.rewind();
         Map<Integer, Object> outs = new HashMap<>();
         int n = t.getOutputTensorCount();
         for (int i = 0; i < n; i++) { int[] sh = t.getOutputTensor(i).shape(); outs.put(i, new float[sh[0]][sh[1]][sh[2]]); }
@@ -116,7 +123,7 @@ public final class GzPitchModel {
      *         (the very last frames are unreliable at the window edge)
      */
     public float[] run(float[] x) {
-        in.rewind();
+        in.clear();
         for (int i = 0; i < nIn; i++) in.putFloat(x[i]);
         in.rewind();
         Map<Integer, Object> outs = new HashMap<>();
