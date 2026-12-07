@@ -46,6 +46,8 @@ public class GzAudioPlugin extends Plugin {
     private volatile float[] bpPending;
     private volatile long bpNs;
     private volatile int bpMs;
+    // run the model ~0.28 s after each strum (when the chord is ringing), plus a slow 1/s refresh while you play
+    private volatile long aiDue = Long.MAX_VALUE, aiLast = 0;
 
     @PluginMethod
     public void start(PluginCall call) {
@@ -151,6 +153,8 @@ public class GzAudioPlugin extends Plugin {
     }
 
     private void sendOnset(long sample, float str) {
+        long due = System.nanoTime() + 280_000_000L;
+        if (aiDue == Long.MAX_VALUE || due < aiDue) aiDue = due;
         if (!hasListeners("onset")) return;
         JSObject o = new JSObject();
         o.put("ns", captureNs(sample)); o.put("now", System.nanoTime()); o.put("str", Math.round(str));
@@ -198,8 +202,11 @@ public class GzAudioPlugin extends Plugin {
         GzResample rs = null; int rsRate = 0;
         float[] src = null, x = new float[GzPitchModel.N_IN];
         while (running && useAi) {
-            try { Thread.sleep(250); } catch (InterruptedException e) { break; }
-            if (System.nanoTime() > loudUntil) continue; // silence: save the battery
+            try { Thread.sleep(10); } catch (InterruptedException e) { break; }
+            long now = System.nanoTime();
+            boolean strum = now >= aiDue, refresh = now < loudUntil && now - aiLast > 1_000_000_000L;
+            if (!strum && !refresh) continue; // nothing new to hear: save the battery
+            aiDue = Long.MAX_VALUE; aiLast = now;
             if (rs == null || rsRate != sr) { rsRate = sr; rs = new GzResample(sr, GzPitchModel.SR); }
             int need = (int) Math.ceil(GzPitchModel.N_IN * sr / (double) GzPitchModel.SR) + 20;
             if (src == null || src.length != need) src = new float[need];

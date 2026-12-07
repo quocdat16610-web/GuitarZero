@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <script>
-var GZ_VER=2026120617;
+var GZ_VER=2026120701;
 // auto-update: a newer copy of this page downloaded from GitHub runs instead of the bundled one
 (function(){try{var o=JSON.parse(localStorage.getItem('gz-code')||'null');if(!o||!(o.v>GZ_VER))return;
  var n=+localStorage.getItem('gz-try')||0;if(n>=3){localStorage.setItem('gz-bad',o.v);localStorage.removeItem('gz-code');localStorage.setItem('gz-try','0');return}// it kept failing: back to the bundled copy
@@ -1153,7 +1153,7 @@ function natClock(now){const o=performance.now()/1000-now/1e9;natOff=natOff==nul
 function natOnset(ev){natClock(ev.now);const t=natT(ev.ns);if(t-onLast<.07)return;onLast=t;natOn={t,str:ev.str}}
 function natFrame(ev){natClock(ev.now);const pk=[];if(ev.pk)for(let i=0;i<ev.pk.length;i+=2)pk.push([ev.pk[i],ev.pk[i+1]]);
  const raw=ev.p?{f:ev.p,clar:ev.c,rms:ev.rms}:null,c=ev.rms>.01&&pk.length?chromaPk(pk):null,on=natOn;natOn=null;let bp=null;
- if(ev.bp){const s=new Float32Array(88);for(let i=0;i<ev.bp.length;i+=2)s[ev.bp[i]-21]=ev.bp[i+1];bp={t:natT(ev.bpNs),s};mic.bpMs=ev.bpMs;mic.bp=bp}
+ if(ev.bp){const s=new Float32Array(88);for(let i=0;i<ev.bp.length;i+=2)s[ev.bp[i]-21]=ev.bp[i+1];bp={t:natT(ev.bpNs),s};mic.bpMs=ev.bpMs;mic.bp=bp;mic.ai='on'}// a model result proves the AI is running
  micEmit(raw,c,ev.rms,on,bp?{bp}:null)}
 async function natStart(){const P=nPlug('GzAudio');if(!P||store.get('gz-native',true)===false)return false;
  try{natL.push(await P.addListener('frame',natFrame));natL.push(await P.addListener('onset',natOnset));
@@ -1810,7 +1810,7 @@ function bpChordOk(bp,ns){const on=ns.filter(Boolean);if(!on.length)return false
 /* after a chord is accepted, keep listening ~0.3 s to see which strings really rang */
 function paVerStart(e,fr,now){if(pa.vf)paVerify({},1e9);if(e.k!=='c'||!fr.pk&&!fr.bp)return;const S=evShape(e);if(!S)return;const {ns,shift}=S;
  const ai=!!(mic.native&&mic.ai==='on'),win=mic.native?8192/48000:8192/ac().sampleRate,at=pa.attR||now,from=at+win-.02;
- pa.vf={e,at,from,until:ai?at+.85:from+.3,ns,shift,chk:chCheckable(ns),seen:new Set(),low:0,fr:0,bchk:bpCheckable(ns),bseen:new Set(),blow:0,bn:0}}
+ pa.vf={e,at,from,until:ai?at+.62+Math.max(.08,(mic.bpMs||80)/1000):from+.3,ns,shift,chk:chCheckable(ns),seen:new Set(),low:0,fr:0,bchk:bpCheckable(ns),bseen:new Set(),blow:0,bn:0}}
 function paVerify(fr,now){const v=pa.vf;if(!v)return;
  if(fr.bp&&fr.bp.t-.232>=v.at-.03&&fr.bp.t-.232<v.at+.5){v.bn++;v.bchk.forEach(n=>{if(bpSal(fr.bp,n.m)>=.2)v.bseen.add(n.s)});
   if(v.ns.some((n,i)=>!n&&!v.ns.some(x=>x&&x.m<=OPEN[i].m+v.shift)&&bpSal(fr.bp,OPEN[i].m+v.shift)>=.3))v.blow++}
@@ -1906,10 +1906,11 @@ async function latCalNative(b,msg){const ons=[],L=fr=>{if(fr.on)ons.push(fr.on.t
  finally{listeners.delete(L);micMaybeStop()}}
 /* which listening engine is running, and the AI switch (only in the Android app with the native plugin) */
 function engUI(){const has=!!nPlug('GzAudio'),el=$('#paEng');if(!el)return;$('#paAiL').classList.toggle('hide',!has);
- el.textContent=mic.native?`Bộ nghe: native${mic.src==='unprocessed'?' (âm thô)':''}${mic.ai==='on'?` · 🤖 AI Basic Pitch${mic.bpMs?` ${mic.bpMs} ms`:''}`:mic.ai&&mic.ai.startsWith('error')?' · AI lỗi, dùng cách thường':''}`:has?'Bộ nghe: native (bật khi bắt đầu)':'Bộ nghe: web'}
+ el.textContent=mic.native?`Bộ nghe: native${mic.src==='unprocessed'?' (âm thô)':''}${mic.ai==='on'?` · 🤖 AI Basic Pitch${mic.bpMs?` ${mic.bpMs} ms`:' (đàn vài cái để AI chạy)'}`:mic.ai&&mic.ai.startsWith('error')?` · AI lỗi (${mic.ai.slice(7)}), dùng cách thường`:store.get('gz-ai',true)?' · AI đang nạp…':' · AI tắt'}`:has?'Bộ nghe: native (bật khi bắt đầu)':'Bộ nghe: web'}
 $('#paAi').checked=store.get('gz-ai',true);
 $('#paAi').onchange=async e=>{store.set('gz-ai',e.target.checked);try{if(mic.native){const i=await mic.native.setAi({on:e.target.checked});mic.ai=e.target.checked?i.ai:'off'}}catch(er){}engUI()};
-setInterval(()=>{if(mic.native&&location.hash==="#luyen")engUI()},2000);setTimeout(engUI,0);// nPlug is declared further down
+// the model loads in the background after start: ask the plugin for its real state
+setInterval(async()=>{if(!mic.native||location.hash!=="#luyen")return;try{const i=await mic.native.status();if(i.ai&&!(mic.ai==='on'&&i.ai==='off'&&mic.bpMs))mic.ai=i.ai;if(i.source)mic.src=i.source;if(i.bpMs)mic.bpMs=i.bpMs}catch(e){}engUI()},1500);setTimeout(engUI,0);// nPlug is declared further down
 $('#latB').onclick=latCal;
 $('#paGo').onclick=paStart;$('#paRestart').onclick=()=>{paStop();paReset();paDraw();paNext();$('#paRes').innerHTML='';paStart()};
 const paSeg=(id,f)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$(id).querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));f(b.dataset.v)});

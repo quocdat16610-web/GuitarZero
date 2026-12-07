@@ -26,7 +26,7 @@ public final class GzPitchModel {
     public GzPitchModel(Context c) throws IOException {
         ByteBuffer model = asset(c, "nmp.tflite");
         Interpreter.Options o = new Interpreter.Options();
-        o.setNumThreads(2);
+        o.setNumThreads(Math.max(2, Math.min(4, Runtime.getRuntime().availableProcessors() / 2)));
         tfl = new Interpreter(model, o);
         in = ByteBuffer.allocateDirect(N_IN * 4).order(ByteOrder.nativeOrder());
         nOut = tfl.getOutputTensorCount();
