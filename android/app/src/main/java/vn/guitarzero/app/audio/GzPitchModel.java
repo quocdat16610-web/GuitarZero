@@ -15,10 +15,13 @@ import org.tensorflow.lite.gpu.GpuDelegate;
 
 /**
  * Spotify Basic Pitch (Apache-2.0, assets/basic-pitch-LICENSE.txt): polyphonic note detection.
- * Input: 43844 samples at 22050 Hz (about 2 s). Output per ~11.6 ms frame: note, onset and contour posteriors.
+ * Rebuilt from the original weights for a 33280-sample input at 22050 Hz (about 1.5 s, the shortest the
+ * model's padding allows; ~25 % faster than the 2 s original, same notes). Output per ~11.6 ms frame: note, onset, contour.
  */
 public final class GzPitchModel {
-    public static final int N_IN = 43844, SR = 22050, NOTES = 88, LOW_MIDI = 21;
+    public static final int SR = 22050, NOTES = 88, LOW_MIDI = 21;
+    /** input length in samples, read from the model */
+    public int nIn = 33280;
     private final Interpreter tfl;
     private GpuDelegate gpu;
     private final ByteBuffer in;
@@ -35,7 +38,7 @@ public final class GzPitchModel {
     /** must be created and run on the same thread (the GPU delegate requires it) */
     public GzPitchModel(Context c) throws IOException {
         ByteBuffer model = asset(c, "nmp.tflite");
-        in = ByteBuffer.allocateDirect(N_IN * 4).order(ByteOrder.nativeOrder());
+        in = ByteBuffer.allocateDirect(43844 * 4).order(ByteOrder.nativeOrder()); // room for either model size
         Interpreter.Options o = new Interpreter.Options();
         o.setNumThreads(Math.max(2, Math.min(4, Runtime.getRuntime().availableProcessors() / 2)));
         if ("cpu".equals(sChoice)) {
@@ -82,8 +85,9 @@ public final class GzPitchModel {
 
     /** one warm-up run, then the average of two timed runs, in ms */
     private int bench(Interpreter t) {
-        float[] x = new float[N_IN];
-        for (int i = 0; i < N_IN; i++) x[i] = (float) (0.1 * Math.sin(i * 0.0627)); // a 220 Hz tone
+        nIn = t.getInputTensor(0).shape()[1];
+        float[] x = new float[nIn];
+        for (int i = 0; i < nIn; i++) x[i] = (float) (0.1 * Math.sin(i * 0.0627)); // a 220 Hz tone
         in.rewind(); for (float v : x) in.putFloat(v); in.rewind();
         Map<Integer, Object> outs = new HashMap<>();
         int n = t.getOutputTensorCount();
@@ -107,19 +111,19 @@ public final class GzPitchModel {
     }
 
     /**
-     * @param x N_IN samples at 22050 Hz, newest last
+     * @param x nIn samples at 22050 Hz, newest last
      * @return note salience 0..1 for MIDI 21..108: the maximum over frames 46–232 ms before the end
      *         (the very last frames are unreliable at the window edge)
      */
     public float[] run(float[] x) {
         in.rewind();
-        for (int i = 0; i < N_IN; i++) in.putFloat(x[i]);
+        for (int i = 0; i < nIn; i++) in.putFloat(x[i]);
         in.rewind();
         Map<Integer, Object> outs = new HashMap<>();
         for (int i = 0; i < nOut; i++) outs.put(i, new float[shapes[i][0]][shapes[i][1]][shapes[i][2]]);
         tfl.runForMultipleInputsOutputs(new Object[]{in}, outs);
         int idx = noteIdx;
-        if (idx < 0) { // names unknown: notes ring for many frames, onsets only at the attack, so notes sum higher
+        if (idx < 0) { // names unknown (should not happen with the bundled model): take the sustained output
             double best = -1;
             for (int i = 0; i < nOut; i++) {
                 if (shapes[i][2] != NOTES) continue;

@@ -207,7 +207,7 @@ public class GzAudioPlugin extends Plugin {
             aiState = "on";
         } catch (Throwable e) { aiState = "error: " + e.getClass().getSimpleName(); return; }
         GzResample rs = null; int rsRate = 0;
-        float[] src = null, x = new float[GzPitchModel.N_IN];
+        float[] src = null, x = null;
         while (running && useAi) {
             try { Thread.sleep(10); } catch (InterruptedException e) { break; }
             long now = System.nanoTime();
@@ -215,7 +215,8 @@ public class GzAudioPlugin extends Plugin {
             if (!strum && !refresh) continue; // nothing new to hear: save the battery
             aiDue = Long.MAX_VALUE; aiLast = now;
             if (rs == null || rsRate != sr) { rsRate = sr; rs = new GzResample(sr, GzPitchModel.SR); }
-            int need = (int) Math.ceil(GzPitchModel.N_IN * sr / (double) GzPitchModel.SR) + 20;
+            if (x == null || x.length != model.nIn) x = new float[model.nIn];
+            int need = (int) Math.ceil(model.nIn * sr / (double) GzPitchModel.SR) + 20;
             if (src == null || src.length != need) src = new float[need];
             long end;
             synchronized (histLock) {
