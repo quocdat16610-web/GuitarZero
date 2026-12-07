@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <script>
-var GZ_VER=2026120705;
+var GZ_VER=2026120706;
 // auto-update: a newer copy of this page downloaded from GitHub runs instead of the bundled one
 (function(){try{var o=JSON.parse(localStorage.getItem('gz-code')||'null');if(!o||!(o.v>GZ_VER))return;
  var n=+localStorage.getItem('gz-try')||0;if(n>=3){localStorage.setItem('gz-bad',o.v);localStorage.removeItem('gz-code');localStorage.setItem('gz-try','0');return}// it kept failing: back to the bundled copy
@@ -102,6 +102,10 @@ box-shadow:inset 0 0 0 3px #6D4A34}
 .slots{display:grid;gap:6px;margin:16px 0}
 .slots div{border-radius:14px;padding:16px 0;text-align:center;background:var(--panel);border:1px solid var(--line2)}
 .slots b{font-size:30px;display:block;line-height:1}.slots small{color:var(--soft)}
+.slots .hand{display:block;font-style:normal;font-size:18px;height:22px;opacity:.8}.slots em{display:block;font-style:normal;font-size:11px;font-weight:700;margin-top:2px}
+.rsdims{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0}.rsdims div{text-align:center;background:rgba(127,90,50,.1);border-radius:8px;padding:8px 2px}
+.rsdims b{display:block;font-size:22px}.rsdims small{color:var(--soft)}.rstip{border-left:3px solid var(--brass);padding:6px 10px;margin:6px 0;background:rgba(217,138,43,.08);border-radius:6px}
+.slots .ok{box-shadow:inset 0 -5px 0 #2E8B57}.slots .mid{box-shadow:inset 0 -5px 0 #D9A23A}.slots .bad{box-shadow:inset 0 -5px 0 #C2553A}
 .slots .now{background:var(--brass);border-color:var(--brass);color:#24170F}.slots .now small{color:#24170F}
 .bpm{font-size:64px;font-weight:800;line-height:1;text-align:center;font-variant-numeric:tabular-nums}
 input[type=range]{width:100%;accent-color:var(--brass);height:44px}
@@ -288,6 +292,7 @@ button.lnk{background:none;border:0;padding:0;min-height:0;color:var(--brass);fo
 <div class="card" id="bkCard"><h3>💾 Tiến trình học</h3>
  <p class="banner hide" id="bkEmpty">Mới cài lại app? Khôi phục tiến trình bằng mã sao lưu hoặc file guitarzero-backup.json (trong Documents/GuitarZero).</p>
  <p class="msg" id="bkState"></p>
+ <p class="msg">📱 Bản APK tự lưu tiến trình và Android tự sao lưu lên Google Drive của bạn (nếu máy bật “Sao lưu Google”). Cài lại app trên máy cùng tài khoản Google là tiến trình tự về, không cần lưu file.</p>
  <p class="msg">App tự lưu sau mỗi lần bạn học. Trước khi gỡ app hay đổi máy, bấm Sao chép mã hoặc Lưu file để giữ lại.</p>
  <div class="row" style="gap:6px"><button id="bkCopy">Sao chép mã</button><button id="bkFile">Lưu file</button><button id="bkPaste">Khôi phục từ mã</button>
   <label class="btnlike">Khôi phục từ file<input type="file" id="bkPick" accept=".json,application/json,text/plain" hidden></label></div>
@@ -479,6 +484,7 @@ button.lnk{background:none;border:0;padding:0;min-height:0;color:var(--brass);fo
  <div class="slots" id="slots"></div>
  <div class="row" style="gap:8px">
   <button class="primary" id="metroBtn" style="flex:1 1 140px">Phát</button>
+  <button id="rsBtn" style="flex:1 1 140px">🎯 Chấm nhịp</button>
   <select id="prog" aria-label="Vòng hợp âm" style="flex:1 1 160px;width:auto"></select>
  </div>
  <div class="row" style="margin-top:6px"><span class="bpm" id="bpmTxt">70</span><span class="msg">BPM</span>
@@ -486,7 +492,10 @@ button.lnk{background:none;border:0;padding:0;min-height:0;color:var(--brass);fo
  <div class="row msg">
   <label class="tg"><input type="checkbox" id="optGuitar" checked> Đàn mẫu</label>
   <label class="tg"><input type="checkbox" id="optClick" checked> Tiếng đếm</label>
+  <label class="tg"><input type="checkbox" id="rsPhones"> Đeo tai nghe (giữ tiếng đếm khi chấm)</label>
  </div>
+ <p id="rsMsg" class="msg"></p>
+ <div id="rsRes"></div>
 </div>
 <div class="filters" id="patFilters"></div>
 <div id="patList"></div>
@@ -500,6 +509,10 @@ button.lnk{background:none;border:0;padding:0;min-height:0;color:var(--brass);fo
 <tr><td><b>B2</b></td><td>Bass luân phiên: gảy dây ngay cạnh dây bass chính</td></tr>
 <tr><td><b>K</b></td><td>Nhéo cùng lúc 3 dây 3–2–1 bằng ngón trỏ, giữa, áp út</td></tr>
 <tr><td><b>3 2 1</b></td><td>Gảy dây 3, 2, 1 lần lượt bằng ngón trỏ, giữa, áp út</td></tr>
+<tr><td><b>D</b> 👋</td><td>Đập: quạt xuống rồi đập cạnh lòng bàn tay lên dây gần lỗ thoát âm, nghe “bụp” như trống snare</td></tr>
+<tr><td><b>M</b> ✕</td><td>Chặn tiếng: vẫn quạt nhưng tay trái (hoặc mép tay phải) đặt hờ lên dây, nghe “xịch” không ra nốt</td></tr>
+<tr><td><b>T</b> 🥁</td><td>Gõ thùng: ngón cái gõ vào thân đàn gần ngựa, nghe như trống bass</td></tr>
+<tr><td><b>21</b></td><td>Gảy cùng lúc các dây ghi trong ô (ví dụ dây 2 và 1)</td></tr>
 <tr><td><b>·</b></td><td>Tay vẫn vung nhưng không chạm dây (với quạt) hoặc nghỉ (với rải)</td></tr></table></div>
 <div class="card"><h3>Cách tập một điệu mới</h3><p>Đặt 50–60 BPM, chỉ dùng một hợp âm (Am hoặc Em) cho đến khi tay phải tự chạy. Sau đó mới đổi sang vòng 4 hợp âm, đổi hợp âm ở đầu ô nhịp. Đúng 4 vòng liền không sai thì tăng 5 BPM.</p></div>
 </section>
@@ -1546,19 +1559,53 @@ const PATS=[
 {n:'Ska',sig:'4/4',per:2,g:'quat',bpm:132,s:['','C','','C','','C','','C'],d:'Chặn ở mọi chữ “và”, phách chính để trống. Nhanh và nảy.'},
 {n:'Bolero (bản dễ)',sig:'4/4',per:2,g:'quat',c:'latin',bpm:76,s:['B','','C','C','B','','C',''],d:'Bản đơn giản cho người mới: bùm – chát chát – bùm – chát. Bolero có nhiều cách đánh, đây là khung nhịp cơ bản để bắt đầu.'},
 {n:'Bossa Nova',sig:'4/4',per:2,g:'rai',c:'latin',bpm:96,prog:8,s:['BK','','','K','B','','K',''],d:'Ngón cái gảy bass đều ở phách 1 và 3; ba ngón còn lại nhéo cùng lúc 3 dây nhỏ (K) lệch phách. Tập riêng ngón cái cho đều trước.'},
-{n:'Rải lên xuống',sig:'4/4',per:2,g:'rai',bpm:70,s:['B','3','2','1','2','3','2','3'],d:'Rải đi lên tới dây 1 rồi quay xuống. Biến thể mềm hơn của Rải Ballad.'}];
+{n:'Rải lên xuống',sig:'4/4',per:2,g:'rai',bpm:70,s:['B','3','2','1','2','3','2','3'],d:'Rải đi lên tới dây 1 rồi quay xuống. Biến thể mềm hơn của Rải Ballad.'},
+{n:'Ballad đập',sig:'4/4',per:2,g:'dap',bpm:76,s:['X','','D','L','','L','D','L'],d:'Ballad nhưng phách 2 và 4 thay bằng cú đập: quạt xuống rồi đập cạnh lòng bàn tay lên dây, nghe “bụp” như trống snare. Kiểu đệm acoustic hiện đại.'},
+{n:'Pop đập 16',sig:'4/4',per:4,g:'dap',bpm:84,s:['X','','L','','D','','L','X','','X','L','','D','','L',''],d:'Mỗi phách chia 4. Phách 1 và 3 quạt, phách 2 và 4 đập. Nghe dày như có trống đi kèm, hợp nhạc pop/indie.'},
+{n:'Đập cơ bản',sig:'4/4',per:2,g:'dap',bpm:70,s:['B','','D','','B','','D',''],d:'Bài tập nền cho kỹ thuật đập: ngón cái gảy bass ở phách 1 và 3, đập cả bàn tay lên dây ở phách 2 và 4.'},
+{n:'Đập + gõ thùng',sig:'4/4',per:2,g:'dap',bpm:80,s:['T','','D','','T','T','D',''],d:'Không cần hợp âm: gõ ngón cái vào thùng đàn gần ngựa (T, tiếng trống bass) và đập dây (D, tiếng snare). Luyện tay phải như một bộ trống.'},
+{n:'Chặn tiếng Funk',sig:'4/4',per:4,g:'dap',bpm:92,s:['X','M','L','M','X','M','L','M','X','M','L','M','X','M','L','M'],d:'Quạt liên tục 16 nhịp; tay trái thả lỏng ở các ô M để tiếng đàn tắt thành “xịch”. Tay phải không bao giờ dừng.'},
+{n:'Reggae chặn tiếng',sig:'4/4',per:2,g:'dap',bpm:76,s:['M','','C','','M','','C',''],d:'Phách chính chỉ quạt chặn tiếng nhẹ, phách 2 và 4 chặn gọn. Biến thể đầy hơn của Reggae.'},
+{n:'Rock đập dây',sig:'4/4',per:2,g:'dap',c:'blues',bpm:110,prog:9,s:['P','M','P','M','P','M','P','M'],d:'Power chord xen kẽ tiếng chặn bằng mép bàn tay phải (palm mute). Tiếng rock “chugga chugga”.'},
+{n:'Bossa đập',sig:'4/4',per:2,g:'dap',c:'latin',bpm:96,prog:8,s:['B','','D','B','','D','B','D'],d:'Bass luân phiên kèm cú đập lệch phách, nghe như bossa có bộ gõ.'},
+{n:'Quạt 16 (Pop nhanh)',sig:'4/4',per:4,g:'quat',bpm:88,s:['X','','X','L','','L','X','L','X','','X','L','','L','X','L'],d:'Ballad nhân đôi trong một ô nhịp: hợp các bài nhanh, nhiều chữ.'},
+{n:'Slow Surf',sig:'4/4',per:2,g:'quat',bpm:96,s:['B','','C','L','','L','C','L'],d:'Bass – chặn kèm quạt lên ở các chữ “và”. Điệu Surf của nhạc trẻ thập niên 60–70.'},
+{n:'Fox',sig:'4/4',per:2,g:'quat',bpm:110,s:['B','','C','','B2','','C',''],d:'Bass luân phiên với chặn ở phách 2 và 4, tốc độ vừa nhanh, nhẹ nhàng, vui tươi.'},
+{n:'Tango',sig:'4/4',per:2,g:'quat',c:'latin',bpm:120,s:['B','','C','','B','C','C',''],d:'Đọc: bùm – chát – bùm chát chát. Phách 3 và 4 dồn lại tạo vẻ dứt khoát của Tango.'},
+{n:'Habanera',sig:'2/4',per:4,g:'quat',c:'latin',bpm:72,s:['B','','','C','B','','C',''],d:'Nhịp 2/4 với cú chặn lệch phách: khung nhịp gốc của nhiều điệu Latin.'},
+{n:'Pasodoble / Hành khúc',sig:'2/4',per:2,g:'quat',bpm:116,s:['B','C','B2','C'],d:'Nhịp 2: bass – chặn – bass luân phiên – chặn. Mạnh mẽ, dùng cho bài hành khúc, nhạc đỏ.'},
+{n:'Twist',sig:'4/4',per:2,g:'quat',bpm:140,s:['X','L','X','L','X','L','X','L'],d:'Quạt xuống lên liên tục, nhanh và nhảy. Thả lỏng cổ tay như vẩy nước.'},
+{n:'Bolero đầy đủ',sig:'4/4',per:2,g:'quat',c:'latin',bpm:80,s:['B','','','C','C','','B2','C'],d:'Đọc: bùm . . chát chát . bùm chát. Kiểu Bolero quen thuộc trong nhạc trữ tình, bass luân phiên ở nhịp cuối.'},
+{n:'Bolero quạt',sig:'4/4',per:2,g:'quat',c:'latin',bpm:80,s:['X','','','X','L','','X','L'],d:'Bolero bằng quạt thay vì bass–chặn, dễ hơn cho người mới chưa quen đổi bass.'},
+{n:'Rumba quạt',sig:'4/4',per:2,g:'quat',c:'latin',bpm:96,s:['X','','','X','','L','X','L'],d:'Khung 3 + 3 + 2 như Rumba móc nhưng dùng quạt, hợp bài vui tươi.'},
+{n:'Blue (Slow Rock chặn)',sig:'12/8',per:3,g:'quat',c:'blues',bpm:58,s:['B','L','L','C','L','L','B','L','L','C','L','L'],d:'Slow Rock bằng quạt: bass ở phách 1 và 3, chặn ở phách 2 và 4, quạt lên nhẹ ở các nốt giữa.'},
+{n:'Shuffle Boogie',sig:'12/8',per:3,g:'rai',c:'blues',bpm:96,prog:0,s:['P','','P6','P','','P6','P','','P6','P','','P6'],d:'Boogie nhanh trên dây bass: quãng 5 – quãng 6 trên mỗi phách, tiếng nhún của rock’n’roll.'},
+{n:'Samba',sig:'2/4',per:4,g:'rai',c:'latin',bpm:96,s:['B','K','','K','B2','','K',''],d:'Bass luân phiên ở mỗi phách, ngón nhéo hợp âm lệch phách. Nhanh, nảy.'},
+{n:'Móc P-i-m-a',sig:'4/4',per:2,g:'moc',bpm:72,s:['B','3','2','1','B','3','2','1'],d:'Kiểu móc cơ bản nhất: ngón cái (P) bass, rồi trỏ (i) dây 3, giữa (m) dây 2, áp út (a) dây 1.'},
+{n:'Móc P-i-m-a-m-i',sig:'6/8',per:3,g:'moc',bpm:66,s:['B','3','2','1','2','3'],d:'Móc lên rồi quay xuống trong một nhịp 6/8, mềm mại, hợp bài chậm.'},
+{n:'Travis picking',sig:'4/4',per:2,g:'moc',bpm:80,s:['B','1','B2','2','B','1','B2','2'],d:'Ngón cái luân phiên 2 dây bass đều mọi phách như máy, các ngón còn lại chen vào giữa. Kiểu fingerstyle country/folk kinh điển; tập ngón cái thật đều trước.'},
+{n:'Móc nhéo (pinch)',sig:'4/4',per:2,g:'moc',bpm:72,s:['BK','3','2','3','B2','3','2','3'],d:'Phách 1 nhéo bass và dây 1 cùng lúc (P + a), rồi móc 3–2–3. Nghe đầy đặn như có giai điệu.'},
+{n:'Móc nhạc xưa',sig:'4/4',per:2,g:'moc',bpm:66,s:['B','3','2','3','B2','3','2','3'],d:'Rải Ballad với bass luân phiên ở phách 3, kiểu đệm quen thuộc cho nhạc tiền chiến, Trịnh.'},
+{n:'Móc Valse',sig:'3/4',per:2,g:'moc',bpm:90,s:['B','3','2','1','2','3'],d:'Nhịp 3 móc liền 6 nốt, nốt bass rơi đúng phách 1.'},
+{n:'Móc Arpeggio lên xuống',sig:'4/4',per:4,g:'moc',bpm:60,s:['B','4','3','2','1','2','3','4','B2','4','3','2','1','2','3','4'],d:'Móc đủ 4 dây trên và quay xuống, 16 nốt một ô. Bài tập độc lập ngón cho fingerstyle.'},
+{n:'Móc Bolero',sig:'4/4',per:2,g:'moc',c:'latin',bpm:76,s:['B','3','21','3','B2','3','21','3'],d:'Móc cho Bolero: các ô “21” là gảy cùng lúc dây 2 và 1 (m + a), nghe như tiếng chặn mềm.'},
+{n:'Móc Pop hiện đại',sig:'4/4',per:2,g:'moc',bpm:84,s:['BK','2','3','1','B2','2','3','1'],d:'Kiểu móc của nhiều bản cover acoustic: nhéo ở phách 1, các ngón chạy không theo thứ tự cố định.'},
+{n:'Rải Slow Rock 6 nốt',sig:'12/8',per:3,g:'rai',bpm:56,s:['B','3','2','1','2','3','B2','3','2','1','2','3'],d:'Slow Rock với bass luân phiên ở phách 3, đỡ đơn điệu hơn.'},];
 const PROGS=[['A7 A7 A7 A7 D7 D7 A7 A7 E7 D7 A7 E7','Blues 12 ô · giọng La'],['E7 E7 E7 E7 A7 A7 E7 E7 B7 A7 E7 B7','Blues 12 ô · giọng Mi'],['Am','Chỉ Am'],['Em','Chỉ Em'],['G D Em C','G – D – Em – C'],['C G Am F','C – G – Am – F'],['Am F C G','Am – F – C – G'],['C Am Dm G7','C – Am – Dm – G7'],['Am Dm E7 Am','Am – Dm – E7 – Am'],['E A D A','E – A – D – A (rock)']];
-const PF=[['all','Tất cả'],['quat','Quạt'],['rai','Rải'],['blues','Blues & Rock'],['latin','Latin']];
+const PF=[['all','Tất cả'],['quat','Quạt'],['rai','Rải'],['moc','Móc'],['dap','Đập & chặn tiếng'],['blues','Blues & Rock'],['latin','Latin']];
+const GNAME={quat:'quạt',rai:'rải',moc:'móc',dap:'đập'};
+// how the right hand moves for each symbol, shown above it in the slots
+const RHAND=s=>!s?'':s==='X'?'↓':s==='L'?'↑':s==='D'?'👋':s==='M'?'✕':s==='T'?'🥁':s==='C'?'✋':s.startsWith('P')?'⚡':s.includes('K')?'🤏':s.startsWith('B')?'👍':/^[1-6]+$/.test(s)?'☝':'';
 let pf='all',pat=PATS[0],playing=false,timer=0,next=0,slot=0,bar=0;
 $('#prog').innerHTML=PROGS.map(p=>`<option value="${p[0]}">${p[1]}</option>`).join('');
 const cnt=(i,per)=>i%per?(per===2?'và':'·'):String(i/per+1);
-function drawSlots(cur){const n=pat.s.length;$('#slots').style.gridTemplateColumns=`repeat(${n>8?6:n},minmax(0,1fr))`;
- $('#slots').innerHTML=pat.s.map((s,i)=>`<div class="${i===cur?'now':''}"><b>${s||'·'}</b><small>${cnt(i,pat.per)}</small></div>`).join('')}
-function pickPat(p){if(playing)stopMetro();pat=p;$('#patName').textContent=p.n;$('#patSig').textContent=p.sig+' · '+(p.g==='quat'?'quạt':'rải');$('#patDesc').textContent=p.d;
+function drawSlots(cur,res){const n=pat.s.length;$('#slots').style.gridTemplateColumns=`repeat(${n>12?8:n>8?6:n},minmax(0,1fr))`;
+ $('#slots').innerHTML=pat.s.map((s,i)=>{const r=res&&res[i];return`<div class="${i===cur?'now':''}${r?' '+r.c:''}"><i class="hand">${RHAND(s)}</i><b>${s||'·'}</b><small>${cnt(i,pat.per)}</small>${r?`<em>${r.t}</em>`:''}</div>`}).join('')}
+function pickPat(p){if(playing)stopMetro();if(typeof rs!=='undefined'&&rs)rsStop();if($('#rsRes'))$('#rsRes').innerHTML='';pat=p;$('#patName').textContent=p.n;$('#patSig').textContent=p.sig+' · '+(GNAME[p.g]||p.g);$('#patDesc').textContent=p.d;
  $('#bpm').value=p.bpm;$('#prog').selectedIndex=p.prog!=null?p.prog:2;$('#bpmTxt').textContent=p.bpm;drawSlots(-1);renderPats()}
 function renderPats(){
  $('#patFilters').innerHTML=PF.map(f=>`<button data-f="${f[0]}" class="${f[0]===pf?'on':''}">${f[1]}</button>`).join('');
- $('#patList').innerHTML=PATS.filter(p=>pf==='all'||p.g===pf||p.c===pf).map(p=>`<button class="lesson pat ${p===pat?'sel':''}" data-p="${PATS.indexOf(p)}"><span class="num">${p.sig}</span><span><b>${p.n}</b><span class="mono">${p.s.map(x=>x||'·').join(' ')}</span></span></button>`).join('')}
+ $('#patList').innerHTML=PATS.filter(p=>pf==='all'||p.g===pf||p.c===pf).map(p=>`<button class="lesson pat ${p===pat?'sel':''}" data-p="${PATS.indexOf(p)}"><span class="num">${p.sig}</span><span><b>${p.n}${rsBest()[p.n]!=null?` <small class="pill2">⭐ ${rsBest()[p.n]}</small>`:''}</b><span class="mono">${p.s.map(x=>x||'·').join(' ')}</span></span></button>`).join('')}
 $('#patFilters').addEventListener('click',e=>{const b=e.target.closest('button');if(b){pf=b.dataset.f;renderPats()}});
 $('#patList').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b){pickPat(PATS[+b.dataset.p]);$('#player').scrollIntoView({behavior:'smooth',block:'start'})}});
 $('#bpm').oninput=e=>$('#bpmTxt').textContent=e.target.value;
@@ -1566,19 +1613,26 @@ const shapeOf=n=>CHORDS.find(c=>c.n===n);
 function noise(t,vol){const a=ac(),len=Math.floor(a.sampleRate*.06),b=a.createBuffer(1,len,a.sampleRate),d=b.getChannelData(0);
  for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.exp(-i/(len/5));const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();
  f.type='bandpass';f.frequency.value=1800;f.Q.value=.8;g.gain.value=vol;s.buffer=b;s.connect(f).connect(g).connect(a.destination);s.start(t)}
-function playSym(sym,c,t){const a=ac(),w=t-a.currentTime,fr=c.s.split(''),idx=fr.map((v,i)=>v==='x'?-1:i).filter(i=>i>=0),bass=idx[0];
+// percussive sounds: D = slap on the strings (snare-like), M = muted strum, T = thumb on the body (kick-like)
+function thump(t,vol){const a=ac(),o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.setValueAtTime(140,t);o.frequency.exponentialRampToValueAtTime(55,t+.12);
+ g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+.18);o.connect(g).connect(a.destination);o.start(t);o.stop(t+.2)}
+function playSym(sym,c,t){const a=ac(),w=t-a.currentTime;
+ if(sym==='T'){thump(t,.9);return}
+ if(sym==='D'){noise(t,.9);thump(t,.35);return}
+ if(sym==='M'){noise(t,.35);return}
+ const fr=c.s.split(''),idx=fr.map((v,i)=>v==='x'?-1:i).filter(i=>i>=0),bass=idx[0];
  const note=i=>mf(OPEN[i].m+ +fr[i]),root=OPEN[bass].m+ +fr[bass];
  if(sym==='P'||sym==='P6'){pluck(mf(root),w,.32,.5);pluck(mf(root+(sym==='P'?7:9)),w+.006,.32,.4);return}
  if(sym.includes('K'))[3,4,5].forEach(i=>{if(fr[i]!=='x')pluck(note(i),w,1.2,.3)});
  if(sym==='BK'){pluck(note(bass),w,1.8,.5);return}
  if(sym==='B2'){pluck(note(idx[1]),w,1.6,.5);return}
  if(sym==='B')pluck(note(bass),w,1.8,.55);
- else if(/[1-6]/.test(sym)){const i=6-+sym;if(fr[i]!=='x')pluck(note(i),w,1.6,.4)}
+ else if(/^[1-6]+$/.test(sym))sym.split('').forEach(d=>{const i=6-+d;if(fr[i]!=='x')pluck(note(i),w,1.6,.4)});
  else if(sym==='X')idx.forEach((i,k)=>pluck(note(i),w+k*.012,1.4,.26));
  else if(sym==='L')idx.slice(-4).reverse().forEach((i,k)=>pluck(note(i),w+k*.012,1,.16));
  else if(sym==='C'){idx.forEach((i,k)=>pluck(note(i),w+k*.008,.09,.2));noise(t,.5)}}
 function stopMetro(){playing=false;clearInterval(timer);$('#metroBtn').textContent='Phát';drawSlots(-1)}
-$('#metroBtn').onclick=()=>{if(playing){stopMetro();return}
+$('#metroBtn').onclick=()=>{if(playing){stopMetro();return}if(rs)rsStop();
  const a=ac();playing=true;slot=0;bar=0;next=a.currentTime+.12;$('#metroBtn').textContent='Dừng';
  timer=setInterval(()=>{const step=60/+$('#bpm').value/pat.per,prog=$('#prog').value.split(' ');
   while(next<a.currentTime+.15){const s=slot,t=next,c=shapeOf(prog[bar%prog.length]);
@@ -1586,6 +1640,50 @@ $('#metroBtn').onclick=()=>{if(playing){stopMetro();return}
    if($('#optGuitar').checked&&pat.s[s]&&c)playSym(pat.s[s],c,t);
    setTimeout(()=>{if(playing){drawSlots(s);if(s===0)$('#patDesc').textContent='Hợp âm: '+prog[bar%prog.length]+' · '+pat.d}},Math.max(0,(t-a.currentTime)*1000));
    slot++;if(slot>=pat.s.length){slot=0;bar++}next+=step}},25)};
+// 🎯 rhythm scoring: one bar of count-in clicks, then 4 bars played by the learner; mic onsets are matched to the slots
+const RS_BARS=4;let rs=null;
+const rsBest=()=>store.get('gz-rscore',{});
+function rsLag(){if(mic.native){const L=store.get('gz-latn',null);return .02+(L?L.out:.1)}return latRT()}
+function rsStop(msg){if(!rs)return;clearInterval(rs.timer);listeners.delete(rs.L);micMaybeStop();$('#rsBtn').textContent='🎯 Chấm nhịp';if(msg)$('#rsMsg').textContent=msg;rs=null}
+$('#rsBtn').onclick=async()=>{if(rs){rsStop('Đã dừng.');drawSlots(-1);return}
+ if(playing)stopMetro();
+ const ons=[],L=fr=>{if(fr.on)ons.push(fr.on.t)};listeners.add(L);
+ $('#rsMsg').textContent='Đang mở micro…';const ok=await micStart();
+ if(!ok){listeners.delete(L);$('#rsMsg').textContent='Không mở được micro. Hãy cho phép micro, hoặc mở app bằng link riêng / bản APK.';return}
+ const a=ac(),bpm=+$('#bpm').value,step=60/bpm/pat.per,n=pat.s.length,beats=n/pat.per,prog=$('#prog').value.split(' ');
+ const t0=a.currentTime+.3,start=t0+beats*pat.per*step,end=start+RS_BARS*n*step,off=performance.now()/1000-a.currentTime,phones=$('#rsPhones').checked;
+ rs={L,ons,timer:0};$('#rsBtn').textContent='Dừng chấm';$('#rsRes').innerHTML='';
+ for(let b=0;b<beats;b++)click(t0+b*pat.per*step,b===0);
+ if(phones)for(let k=0;k<RS_BARS*n;k++){const tt=start+k*step;if(k%pat.per===0)click(tt,k%n===0);if($('#optGuitar').checked&&pat.s[k%n]){const c=shapeOf(prog[Math.floor(k/n)%prog.length]);if(c)playSym(pat.s[k%n],c,tt)}}
+ let shown=-2;
+ rs.timer=setInterval(()=>{const now=a.currentTime;
+  if(now<start){const b=Math.floor((now-t0)/(pat.per*step));$('#rsMsg').textContent=now<t0?'Chuẩn bị…':`Đếm vào: ${Math.max(1,b+1)}/${beats} – vào đàn ở ô đầu tiên của ô nhịp sau`;return}
+  if(now<end+.4){const k=Math.floor((now-start)/step),i=k%n,br=Math.floor(k/n);
+   if(k!==shown&&now<end){shown=k;drawSlots(i);$('#rsMsg').textContent=`Ô nhịp ${br+1}/${RS_BARS} · hợp âm ${prog[br%prog.length]}`}return}
+  const res=rsScore(ons,start+off+rsLag(),step,n);rsStop();rsShow(res)},30)};
+function rsScore(ons,base,step,n){const exp=[];for(let b=0;b<RS_BARS;b++)pat.s.forEach((v,i)=>{if(v)exp.push({t:base+(b*n+i)*step,i,dt:null})});
+ const win=Math.min(.45*step,.2),extra=new Array(n).fill(0);
+ ons.filter(t=>t>base-win&&t<base+RS_BARS*n*step).forEach(t=>{let best=null,bd=1e9;exp.forEach(e=>{const d=Math.abs(t-e.t);if(d<bd){bd=d;best=e}});
+  if(best&&bd<=win&&(best.dt===null||bd<Math.abs(best.dt)))best.dt=t-best.t;else{const k=Math.round((t-base)/step);extra[((k%n)+n)%n]++}});
+ const per=pat.s.map((v,i)=>{if(!v)return extra[i]?{c:'bad',t:'thừa '+extra[i]}:null;const es=exp.filter(e=>e.i===i),hit=es.filter(e=>e.dt!==null);
+  if(!hit.length)return{c:'bad',t:'lỡ'};const m=hit.reduce((x,e)=>x+e.dt,0)/hit.length,ab=hit.reduce((x,e)=>x+Math.abs(e.dt),0)/hit.length;
+  return{c:hit.length<es.length||ab>.13?'bad':ab>.07?'mid':'ok',t:(hit.length<es.length?`${hit.length}/${es.length} · `:'')+(m>0?'+':'')+Math.round(m*1000)+'ms',m,ab,hit:hit.length,all:es.length}});
+ const hits=exp.filter(e=>e.dt!==null),dts=hits.map(e=>e.dt),mean=dts.length?dts.reduce((x,y)=>x+y,0)/dts.length:0,
+  sd=dts.length>1?Math.sqrt(dts.reduce((x,y)=>x+(y-mean)**2,0)/dts.length):0,ex=extra.reduce((x,y)=>x+y,0);
+ const pts=hits.reduce((x,e)=>x+(Math.abs(e.dt)<.07?1:Math.abs(e.dt)<.13?.6:.25),0),score=exp.length?Math.max(0,Math.round(100*(pts-ex*.5)/exp.length)):0;
+ return{per,exp:exp.length,hit:hits.length,mean,sd,ex,score,nOn:ons.length}}
+function rsShow(r){drawSlots(-1,r.per);const best=rsBest(),prev=best[pat.n]||0;if(r.score>prev){best[pat.n]=r.score;store.set('gz-rscore',best);renderPats()}
+ const tips=[];
+ if(r.nOn<3)tips.push('App gần như không nghe thấy tiếng đàn. Đặt điện thoại gần đàn hơn, đánh mạnh tay hơn, hoặc bấm “⏱ Đo độ trễ” trong phần Chơi theo bài.');
+ else{if(r.hit<r.exp*.7)tips.push(`Bạn đánh trúng ${r.hit}/${r.exp} cú. Các ô gạch đỏ “lỡ” là chỗ app không nghe thấy: cú quạt lên (↑) và tiếng chặn thường nhỏ, hãy đánh rõ hơn một chút.`);
+  if(r.mean>.04)tips.push(`Bạn đang chậm hơn nhịp khoảng ${Math.round(r.mean*1000)} ms. Hãy “nghe trước” phách sau và vung tay sớm hơn.`);
+  else if(r.mean<-.04)tips.push(`Bạn đang nhanh (vội) hơn nhịp khoảng ${Math.round(-r.mean*1000)} ms. Thả lỏng, đợi phách rồi mới đánh.`);
+  if(r.sd>.06)tips.push('Tay chưa đều: lúc nhanh lúc chậm. Giảm BPM xuống 10–15, giữ tay phải vung lên xuống liên tục như con lắc kể cả ở ô trống.');
+  if(r.ex>2)tips.push(`Có ${r.ex} tiếng thừa ở ô trống. Ở ô “·” tay vẫn vung nhưng không chạm dây.`)}
+ if(!tips.length)tips.push(r.score>=85?`Rất tốt! Thử tăng tốc độ lên ${Math.min(160,+$('#bpm').value+8)} BPM.`:'Khá ổn, tập thêm vài lượt cho đều.');
+ $('#rsMsg').textContent='';
+ $('#rsRes').innerHTML=`<div class="rsdims"><div><b>${r.score}</b><small>Điểm</small></div><div><b>${r.hit}/${r.exp}</b><small>Trúng nhịp</small></div><div><b>${(r.mean>0?'+':'')+Math.round(r.mean*1000)}ms</b><small>${r.mean>.04?'Chậm':r.mean<-.04?'Vội':'Đúng lúc'}</small></div><div><b>±${Math.round(r.sd*1000)}ms</b><small>Đều tay</small></div></div>
+ ${tips.map(t=>`<p class="rstip">${t}</p>`).join('')}<p class="msg">Kỷ lục điệu này: ${Math.max(prev,r.score)} điểm. Gạch dưới mỗi ô: xanh = chuẩn, vàng = hơi lệch, đỏ = lỡ hoặc thừa. Số ms dương là chậm, âm là vội.</p>`}
 pickPat(PATS[0]);
 
 /* ---------- routing ---------- */
@@ -2320,7 +2418,7 @@ addEventListener('hashchange',()=>{if(location.hash==='#luyen')songRender()});
 const BK_SKIP=/^gz-(code|try|bad|upd-t|bak-t|bak-f)$/;
 const nPlug=n=>{try{const p=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins[n];return p&&Capacitor.isPluginAvailable&&!Capacitor.isPluginAvailable(n)?null:p}catch(e){return null}};
 function bkCollect(){const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^gz-/.test(k)&&!BK_SKIP.test(k))o[k]=localStorage.getItem(k)}return o}
-const bkHas=d=>!!(d['gz-prog']&&d['gz-prog']!=='{}'||d['gz-days']||d['gz-pa']||d['gz-sheets']);
+const bkHas=d=>!!(d['gz-prog']&&d['gz-prog']!=='{}'||d['gz-days']||d['gz-pa']||d['gz-sheets']||d['gz-rscore']);
 function bkApply(d){Object.keys(d).forEach(k=>{if(/^gz-/.test(k)&&!BK_SKIP.test(k))try{localStorage.setItem(k,d[k])}catch(e){}})}
 const bkText=()=>JSON.stringify({app:'guitarzero',v:1,t:Date.now(),d:bkCollect()});
 let bkTimer=0;
