@@ -75,6 +75,8 @@ public class GzAudioPlugin extends Plugin {
     private JSObject info() {
         JSObject o = new JSObject();
         o.put("sr", sr); o.put("hop", hop); o.put("source", source); o.put("ai", aiState);
+        GzPitchModel m = model;
+        if (m != null) { o.put("backend", m.backend); o.put("cpuMs", m.cpuMs); o.put("gpuMs", m.gpuMs); o.put("gpuNote", m.gpuNote); }
         return o;
     }
 
@@ -196,7 +198,9 @@ public class GzAudioPlugin extends Plugin {
     private void aiLoop() {
         Process.setThreadPriority(Process.THREAD_PRIORITY_AUDIO);
         try {
-            if (model == null) model = new GzPitchModel(getContext());
+            if (model != null) { model.close(); model = null; } // the GPU delegate is tied to the thread that made it
+            aiState = "loading";
+            model = new GzPitchModel(getContext());
             aiState = "on";
         } catch (Throwable e) { aiState = "error: " + e.getClass().getSimpleName(); return; }
         GzResample rs = null; int rsRate = 0;

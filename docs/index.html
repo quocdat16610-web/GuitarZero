@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <script>
-var GZ_VER=2026120702;
+var GZ_VER=2026120703;
 // auto-update: a newer copy of this page downloaded from GitHub runs instead of the bundled one
 (function(){try{var o=JSON.parse(localStorage.getItem('gz-code')||'null');if(!o||!(o.v>GZ_VER))return;
  var n=+localStorage.getItem('gz-try')||0;if(n>=3){localStorage.setItem('gz-bad',o.v);localStorage.removeItem('gz-code');localStorage.setItem('gz-try','0');return}// it kept failing: back to the bundled copy
@@ -1906,11 +1906,11 @@ async function latCalNative(b,msg){const ons=[],L=fr=>{if(fr.on)ons.push(fr.on.t
  finally{listeners.delete(L);micMaybeStop()}}
 /* which listening engine is running, and the AI switch (only in the Android app with the native plugin) */
 function engUI(){const has=!!nPlug('GzAudio'),el=$('#paEng');if(!el)return;$('#paAiL').classList.toggle('hide',!has);
- el.textContent=mic.native?`Bộ nghe: native${mic.src==='unprocessed'?' (âm thô)':''}${mic.ai==='on'?` · 🤖 AI Basic Pitch${mic.bpMs?` ${mic.bpMs} ms`:' (đàn vài cái để AI chạy)'}`:mic.ai&&mic.ai.startsWith('error')?` · AI lỗi (${mic.ai.slice(7)}), dùng cách thường`:store.get('gz-ai',true)?' · AI đang nạp…':' · AI tắt'}`:has?'Bộ nghe: native (bật khi bắt đầu)':'Bộ nghe: web'}
+ el.textContent=mic.native?`Bộ nghe: native${mic.src==='unprocessed'?' (âm thô)':''}${mic.ai==='on'?` · 🤖 AI Basic Pitch${mic.be?` (${mic.be.toUpperCase()})`:''}${mic.bpMs?` ${mic.bpMs} ms`:' (đàn vài cái để AI chạy)'}${mic.be?` · thử: CPU ${mic.cpuMs} ms, GPU ${mic.gpuMs>0?mic.gpuMs+' ms':mic.gpuNote||'không chạy được'}`:''}`:mic.ai==='loading'?' · AI đang nạp và thử CPU/GPU…':mic.ai&&mic.ai.startsWith('error')?` · AI lỗi (${mic.ai.slice(7)}), dùng cách thường`:store.get('gz-ai',true)?' · AI đang nạp…':' · AI tắt'}`:has?'Bộ nghe: native (bật khi bắt đầu)':'Bộ nghe: web'}
 $('#paAi').checked=store.get('gz-ai',true);
 $('#paAi').onchange=async e=>{store.set('gz-ai',e.target.checked);try{if(mic.native){const i=await mic.native.setAi({on:e.target.checked});mic.ai=e.target.checked?i.ai:'off'}}catch(er){}engUI()};
 // the model loads in the background after start: ask the plugin for its real state
-setInterval(async()=>{if(!mic.native||location.hash!=="#luyen")return;try{const i=await mic.native.status();if(i.ai&&!(mic.ai==='on'&&i.ai==='off'&&mic.bpMs))mic.ai=i.ai;if(i.source)mic.src=i.source;if(i.bpMs)mic.bpMs=i.bpMs}catch(e){}engUI()},1500);setTimeout(engUI,0);// nPlug is declared further down
+setInterval(async()=>{if(!mic.native||location.hash!=="#luyen")return;try{const i=await mic.native.status();if(i.ai&&!(mic.ai==='on'&&i.ai==='off'&&mic.bpMs))mic.ai=i.ai;if(i.source)mic.src=i.source;if(i.bpMs)mic.bpMs=i.bpMs;if(i.backend){mic.be=i.backend;mic.cpuMs=i.cpuMs;mic.gpuMs=i.gpuMs;mic.gpuNote=i.gpuNote}}catch(e){}engUI()},1500);setTimeout(engUI,0);// nPlug is declared further down
 $('#latB').onclick=latCal;
 $('#paGo').onclick=paStart;$('#paRestart').onclick=()=>{paStop();paReset();paDraw();paNext();$('#paRes').innerHTML='';paStart()};
 const paSeg=(id,f)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$(id).querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));f(b.dataset.v)});

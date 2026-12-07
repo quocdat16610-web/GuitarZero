@@ -10,6 +10,8 @@ import java.util.HashMap;
 import java.util.Map;
 import org.tensorflow.lite.Interpreter;
 import org.tensorflow.lite.Tensor;
+import org.tensorflow.lite.gpu.CompatibilityList;
+import org.tensorflow.lite.gpu.GpuDelegate;
 
 /**
  * Spotify Basic Pitch (Apache-2.0, assets/basic-pitch-LICENSE.txt): polyphonic note detection.
@@ -18,25 +20,78 @@ import org.tensorflow.lite.Tensor;
 public final class GzPitchModel {
     public static final int N_IN = 43844, SR = 22050, NOTES = 88, LOW_MIDI = 21;
     private final Interpreter tfl;
+    private GpuDelegate gpu;
     private final ByteBuffer in;
     private final int nOut;
     private final int[][] shapes;
     private int noteIdx = -1;
+    /** "gpu" or "cpu": whichever ran faster on this phone in a short test at load */
+    public final String backend;
+    public int cpuMs = -1, gpuMs = -1;
+    public String gpuNote = "";
+    // the CPU/GPU test runs once per app launch; later starts reuse its answer
+    private static String sChoice = null, sNote = ""; private static int sCpu = -1, sGpu = -1;
 
+    /** must be created and run on the same thread (the GPU delegate requires it) */
     public GzPitchModel(Context c) throws IOException {
         ByteBuffer model = asset(c, "nmp.tflite");
+        in = ByteBuffer.allocateDirect(N_IN * 4).order(ByteOrder.nativeOrder());
         Interpreter.Options o = new Interpreter.Options();
         o.setNumThreads(Math.max(2, Math.min(4, Runtime.getRuntime().availableProcessors() / 2)));
-        tfl = new Interpreter(model, o);
-        in = ByteBuffer.allocateDirect(N_IN * 4).order(ByteOrder.nativeOrder());
+        if ("cpu".equals(sChoice)) {
+            tfl = new Interpreter(model, o); backend = "cpu"; cpuMs = sCpu; gpuMs = sGpu; gpuNote = sNote;
+            nOut = tfl.getOutputTensorCount(); shapes = new int[nOut][]; initOutputs(); return;
+        }
+        Interpreter cpu = "gpu".equals(sChoice) ? null : new Interpreter(model, o);
+        cpuMs = cpu != null ? bench(cpu) : sCpu;
+        Interpreter g = null;
+        try {
+            CompatibilityList cl = new CompatibilityList();
+            if (cl.isDelegateSupportedOnThisDevice()) {
+                gpu = new GpuDelegate(cl.getBestOptionsForThisDevice());
+                g = new Interpreter(model, new Interpreter.Options().addDelegate(gpu));
+                gpuMs = bench(g);
+            } else gpuNote = "máy không hỗ trợ";
+            cl.close();
+        } catch (Throwable t) {
+            gpuNote = t.getClass().getSimpleName();
+            if (g != null) { try { g.close(); } catch (Throwable ignored) {} g = null; }
+            if (gpu != null) { try { gpu.close(); } catch (Throwable ignored) {} gpu = null; }
+        }
+        if (g != null && gpuMs > 0 && (cpu == null || gpuMs < cpuMs * 0.85)) { tfl = g; if (cpu != null) cpu.close(); backend = "gpu"; }
+        else {
+            if (cpu == null) cpu = new Interpreter(model, o);
+            tfl = cpu; backend = "cpu";
+            if (g != null) g.close();
+            if (gpu != null) { gpu.close(); gpu = null; }
+        }
+        sChoice = backend; sCpu = cpuMs; sGpu = gpuMs; sNote = gpuNote;
         nOut = tfl.getOutputTensorCount();
         shapes = new int[nOut][];
+        initOutputs();
+    }
+
+    private void initOutputs() {
         for (int i = 0; i < nOut; i++) {
             Tensor t = tfl.getOutputTensor(i);
             shapes[i] = t.shape();
             String nm = t.name();
             if (shapes[i].length == 3 && shapes[i][2] == NOTES && nm != null && nm.endsWith(":1")) noteIdx = i;
         }
+    }
+
+    /** one warm-up run, then the average of two timed runs, in ms */
+    private int bench(Interpreter t) {
+        float[] x = new float[N_IN];
+        for (int i = 0; i < N_IN; i++) x[i] = (float) (0.1 * Math.sin(i * 0.0627)); // a 220 Hz tone
+        in.rewind(); for (float v : x) in.putFloat(v); in.rewind();
+        Map<Integer, Object> outs = new HashMap<>();
+        int n = t.getOutputTensorCount();
+        for (int i = 0; i < n; i++) { int[] sh = t.getOutputTensor(i).shape(); outs.put(i, new float[sh[0]][sh[1]][sh[2]]); }
+        t.runForMultipleInputsOutputs(new Object[]{in}, outs);
+        long t0 = System.nanoTime();
+        for (int k = 0; k < 2; k++) { in.rewind(); t.runForMultipleInputsOutputs(new Object[]{in}, outs); }
+        return (int) ((System.nanoTime() - t0) / 2_000_000L);
     }
 
     private static ByteBuffer asset(Context c, String name) throws IOException {
@@ -80,5 +135,5 @@ public final class GzPitchModel {
         return sal;
     }
 
-    public void close() { tfl.close(); }
+    public void close() { tfl.close(); if (gpu != null) gpu.close(); }
 }
