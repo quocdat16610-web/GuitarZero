@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <script>
-var GZ_VER=2026120701;
+var GZ_VER=2026120702;
 // auto-update: a newer copy of this page downloaded from GitHub runs instead of the bundled one
 (function(){try{var o=JSON.parse(localStorage.getItem('gz-code')||'null');if(!o||!(o.v>GZ_VER))return;
  var n=+localStorage.getItem('gz-try')||0;if(n>=3){localStorage.setItem('gz-bad',o.v);localStorage.removeItem('gz-code');localStorage.setItem('gz-try','0');return}// it kept failing: back to the bundled copy
@@ -2497,7 +2497,7 @@ function ytFollowEnd(save){if(!yf.on)return;yf.on=false;yta.on=false;cancelAnima
 try{localStorage.setItem('gz-try','0')}catch(e){}// this copy started fine
 const UPD_URL='https://raw.githubusercontent.com/quocdat16610-web/GuitarZero/main/docs/index.html';
 const isApp=()=>{try{return!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())}catch(e){return false}};
-const verTxt=v=>{v=String(v);return`${+v.slice(6,8)}/${+v.slice(4,6)}/${v.slice(0,4)} · bản ${+v.slice(8)}`};
+const verTxt=v=>{v=String(v);return`ngày ${+v.slice(6,8)}/${+v.slice(4,6)}/${v.slice(0,4)} (lần cập nhật thứ ${+v.slice(8)} trong ngày)`};
 async function checkUpdate(force){
  if(!isApp())return'web';const last=+localStorage.getItem('gz-upd-t')||0;if(!force&&Date.now()-last<3*3600e3)return'skip';
  localStorage.setItem('gz-upd-t',Date.now());
